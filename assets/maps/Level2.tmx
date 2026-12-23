@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" orientation="orthogonal" renderorder="right-down" width="70" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="2" nextobjectid="9">
+ <objectgroup id="1" name="enemies">
+  <object id="1" name="enemy" x="1000" y="160" width="48" height="34">
+   <properties>
+    <property name="speed" type="float" value="160"/>
+    <property name="movement" value="straight"/>
+   </properties>
+  </object>
+  <object id="2" name="enemy" x="1180" y="420" width="48" height="34">
+   <properties>
+    <property name="speed" type="float" value="170"/>
+    <property name="movement" value="zigzag"/>
+   </properties>
+  </object>
+  <object id="3" name="enemy" x="1350" y="280" width="48" height="34">
+   <properties>
+    <property name="speed" type="float" value="200"/>
+    <property name="movement" value="straight"/>
+   </properties>
+  </object>
+  <object id="4" name="enemy" x="1500" y="140" width="48" height="34">
+   <properties>
+    <property name="speed" type="float" value="180"/>
+    <property name="movement" value="zigzag"/>
+   </properties>
+  </object>
+  <object id="5" name="enemy" x="1650" y="480" width="48" height="34">
+   <properties>
+    <property name="speed" type="float" value="220"/>
+    <property name="movement" value="straight"/>
+   </properties>
+  </object>
+  <object id="6" name="enemy" x="1800" y="320" width="48" height="34">
+   <properties>
+    <property name="speed" type="float" value="190"/>
+    <property name="movement" value="zigzag"/>
+   </properties>
+  </object>
+  <object id="7" name="enemy" x="1950" y="200" width="48" height="34">
+   <properties>
+    <property name="speed" type="float" value="260"/>
+    <property name="movement" value="straight"/>
+   </properties>
+  </object>
+  <object id="8" name="enemy" x="2100" y="400" width="48" height="34">
+   <properties>
+    <property name="speed" type="float" value="240"/>
+    <property name="movement" value="zigzag"/>
+   </properties>
+  </object>
+ </objectgroup>
+</map>

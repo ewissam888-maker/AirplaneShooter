@@ -1,0 +1,5 @@
+{ 
+    "lives": 3,
+    "PlayerSpeed" : 360,
+    "levels": ["assets/maps/Level1.tmx", "assets/maps/Level2.tmx"]
+}

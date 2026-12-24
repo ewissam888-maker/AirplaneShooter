@@ -11,4 +11,6 @@ public class SineMovement implements MovementStrategy {
         hitbox.x -= speed * dt;
         hitbox.y += (float) Math.cos(time * 3) * 120 * dt;
     }
+    @Override
+    public MovementStrategy copy() { return new SineMovement(); }
 }

@@ -8,9 +8,14 @@ import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.math.Rectangle;
 
-
-
 public class LevelLoader {
+
+    private static final MovementFactory FACTORY = new MovementFactory();
+
+    static {
+        FACTORY.register("straight", new StraightMovement());
+        FACTORY.register("sine", new SineMovement());
+    }
 
     public static ArrayList<Enemy> load(String path) {
         TiledMap map = new TmxMapLoader().load(path);
@@ -19,7 +24,8 @@ public class LevelLoader {
         for (MapObject o : map.getLayers().get("enemies").getObjects()) {
             Rectangle r = ((RectangleMapObject) o).getRectangle();
             float speed = o.getProperties().get("speed", 200f, Float.class);
-            enemies.add(new Enemy(r.x, r.y, speed, new SineMovement()));
+            String strategy = o.getProperties().get("Strategy", "straight", String.class);
+            enemies.add(new Enemy(r.x, r.y, speed, FACTORY.build(strategy)));
         }
 
         map.dispose();

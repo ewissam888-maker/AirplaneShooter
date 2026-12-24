@@ -7,4 +7,6 @@ public class StraightMovement implements MovementStrategy {
     public void move(Rectangle hitbox, float speed, float dt) {
         hitbox.x -= speed * dt;
     }
+    @Override
+    public MovementStrategy copy() { return new StraightMovement(); }
 }

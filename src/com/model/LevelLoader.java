@@ -19,7 +19,7 @@ public class LevelLoader {
         for (MapObject o : map.getLayers().get("enemies").getObjects()) {
             Rectangle r = ((RectangleMapObject) o).getRectangle();
             float speed = o.getProperties().get("speed", 200f, Float.class);
-            enemies.add(new Enemy(r.x, r.y, speed));
+            enemies.add(new Enemy(r.x, r.y, speed, new SineMovement()));
         }
 
         map.dispose();

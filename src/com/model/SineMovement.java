@@ -1,0 +1,14 @@
+package com.model;
+
+import com.badlogic.gdx.math.Rectangle;
+
+public class SineMovement implements MovementStrategy {
+    private float time;
+
+    @Override
+    public void move(Rectangle hitbox, float speed, float dt) {
+        time += dt;
+        hitbox.x -= speed * dt;
+        hitbox.y += (float) Math.cos(time * 3) * 120 * dt;
+    }
+}

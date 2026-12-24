@@ -25,7 +25,8 @@ public class LevelLoader {
             Rectangle r = ((RectangleMapObject) o).getRectangle();
             float speed = o.getProperties().get("speed", 200f, Float.class);
             String strategy = o.getProperties().get("Strategy", "straight", String.class);
-            enemies.add(new Enemy(r.x, r.y, speed, FACTORY.build(strategy)));
+            String skin = o.getProperties().get("Skin", "enemy.png", String.class);
+            enemies.add(new Enemy(r.x, r.y, speed, FACTORY.build(strategy),skin));
         }
 
         map.dispose();

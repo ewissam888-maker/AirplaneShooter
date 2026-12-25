@@ -35,6 +35,7 @@ public class GameController extends ApplicationAdapter {
             data.lives,
             data.playerSpeed
         );
+        renderer.setBackground(LevelLoader.loadBackground(data.levels[level]));
     }
 
     @Override

@@ -23,11 +23,16 @@ public class GameRenderer {
     private final ShapeRenderer shapes = new ShapeRenderer();
     private final SpriteBatch batch = new SpriteBatch();
     private final BitmapFont font = new BitmapFont();
+    private String background = "background.jpg";
 
     private final Map<String, Texture> textures = new HashMap<>();
 
     private final Rectangle playButton = new Rectangle();
     private final Rectangle quitButton = new Rectangle();
+
+    public void setBackground(String name) {
+        background = name;
+    }
 
     // Affichage du jeu
     public void render(GameManager GM) {
@@ -35,7 +40,7 @@ public class GameRenderer {
         ScreenUtils.clear(0, 0, 0.2f, 1);
 
         batch.begin();
-
+        draw(background, new Rectangle(0, 0, 960, 600));
         draw("player.png", GM.getPlayer().getHitbox());
 
         for (Enemy e : GM.getEnemies()) {

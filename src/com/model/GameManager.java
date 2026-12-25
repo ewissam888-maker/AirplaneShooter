@@ -38,13 +38,13 @@ public class GameManager {
         enemies.removeIf(e -> e.isOffScreen());
         tirs.removeIf(t -> t.isOffScreen());
     }
-    
-    
+
+
     private boolean hitsEnemy(Enemy e) {
         for (Tir t : tirs) {
             if (t.getHitbox().overlaps(e.getHitbox())) {
-                tirs.remove(t);   
-                return true;
+                tirs.remove(t);                      // le tir disparaît toujours
+                return e.takeDamage(t.getDamage());  // true si l'ennemi est détruit
             }
         }
         return false;

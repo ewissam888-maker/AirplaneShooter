@@ -28,6 +28,7 @@ public class LevelLoader {
             float speed = o.getProperties().get("speed", 200f, Float.class);
             String strategy = o.getProperties().get("Strategy", "straight", String.class);
             String skin = o.getProperties().get("Skin", "enemy.png", String.class);
+            int hp = o.getProperties().get("hp", 10, Integer.class);
             
             // Verifier si l'ennemi est un boss 
             boolean isBoss = o.getProperties().get("boss", false, boolean.class);
@@ -36,7 +37,7 @@ public class LevelLoader {
  
             String chosenStrategy = isBoss ? BossStrategy : strategy;
             
-            enemies.add(new Enemy(r.x, r.y, speed, FACTORY.build(chosenStrategy, isBoss),skin, isBoss));
+            enemies.add(new Enemy(r.x, r.y, speed, FACTORY.build(chosenStrategy, isBoss),skin, isBoss,hp));
         }
 
         map.dispose();

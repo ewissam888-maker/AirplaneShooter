@@ -6,13 +6,21 @@ public class Enemy extends GameObject {
     private final MovementStrategy movement;
     private final String skin;
     private final boolean isBoss;
+    private int hp;
 
-    public Enemy(float x, float y, float speed, MovementStrategy movement, String skin, boolean isBoss) {
+    public Enemy(float x, float y, float speed, MovementStrategy movement, String skin, boolean isBoss,int hp) {
     	super(x, y, isBoss ? 48 * 2 : 48, isBoss ? 32 * 2 : 32); // Augmenter la taille si c'est un boss
         this.speed = speed;
         this.movement = movement;
         this.skin = skin;
         this.isBoss = isBoss;
+        this.hp = hp;
+    }
+
+    /** Renvoie true si l'ennemi est détruit. */
+    public boolean takeDamage(int damage) {
+        hp -= damage;
+        return hp <= 0;
     }
 
     @Override

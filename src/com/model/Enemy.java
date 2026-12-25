@@ -5,17 +5,20 @@ public class Enemy extends GameObject {
     private final float speed;
     private final MovementStrategy movement;
     private final String skin;
+    private final boolean isBoss;
 
-    public Enemy(float x, float y, float speed, MovementStrategy movement, String skin) {
-        super(x, y, 48, 32);
+    public Enemy(float x, float y, float speed, MovementStrategy movement, String skin, boolean isBoss) {
+    	super(x, y, isBoss ? 48 * 2 : 48, isBoss ? 32 * 2 : 32); // Augmenter la taille si c'est un boss
         this.speed = speed;
         this.movement = movement;
         this.skin = skin;
+        this.isBoss = isBoss;
     }
 
     @Override
     public void update(float dt) {
         movement.move(hitbox, speed, dt);
+       
     }
 
     public boolean isOffScreen() {
@@ -23,4 +26,7 @@ public class Enemy extends GameObject {
     }
 
     public String getSkin() { return skin; }
+    
+    
+    public boolean getIsBoss() { return isBoss ; }
 }

@@ -29,5 +29,12 @@
     <property name="speed" type="float" value="300"/>
    </properties>
   </object>
+  <object id="6" x="2000" y="181.176" width="48" height="32">
+   <properties>
+    <property name="boss" type="bool" value="true"/>
+    <property name="BossStrategy" value="vertically"/>
+    <property name="speed" type="float" value="300"/>
+   </properties>
+  </object>
  </objectgroup>
 </map>

@@ -16,18 +16,27 @@ public class LevelLoader {
         FACTORY.register("straight", new StraightMovement());
         FACTORY.register("sine", new SineMovement());
         FACTORY.register("charge", new ChargeMovement());
+        FACTORY.Bossregister("vertically", new VerticalMovement());
     }
 
     public static ArrayList<Enemy> load(String path) {
         TiledMap map = new TmxMapLoader().load(path);
         ArrayList<Enemy> enemies = new ArrayList<>();
-
+    
         for (MapObject o : map.getLayers().get("enemies").getObjects()) {
             Rectangle r = ((RectangleMapObject) o).getRectangle();
             float speed = o.getProperties().get("speed", 200f, Float.class);
             String strategy = o.getProperties().get("Strategy", "straight", String.class);
             String skin = o.getProperties().get("Skin", "enemy.png", String.class);
-            enemies.add(new Enemy(r.x, r.y, speed, FACTORY.build(strategy),skin));
+            
+            // Verifier si l'ennemi est un boss 
+            boolean isBoss = o.getProperties().get("boss", false, boolean.class);
+            String BossStrategy = o.getProperties().get("BossStrategy", "vertically", String.class);
+            
+ 
+            String chosenStrategy = isBoss ? BossStrategy : strategy;
+            
+            enemies.add(new Enemy(r.x, r.y, speed, FACTORY.build(chosenStrategy, isBoss),skin, isBoss));
         }
 
         map.dispose();

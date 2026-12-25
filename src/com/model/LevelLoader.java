@@ -15,6 +15,7 @@ public class LevelLoader {
     static {
         FACTORY.register("straight", new StraightMovement());
         FACTORY.register("sine", new SineMovement());
+        FACTORY.register("charge", new ChargeMovement());
     }
 
     public static ArrayList<Enemy> load(String path) {

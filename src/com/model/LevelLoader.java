@@ -27,17 +27,13 @@ public class LevelLoader {
     }
 
     public static ArrayList<Enemy> load(String path) {
-        boolean isBoss = false;
         TiledMap map = new TmxMapLoader().load(path);
         ArrayList<Enemy> enemies = new ArrayList<>();
-        map.getProperties().get("map","background.png", String.class);
         for (MapObject o : map.getLayers().get("enemies").getObjects()) {
             Rectangle r = ((RectangleMapObject) o).getRectangle();
             float speed = o.getProperties().get("speed", 200f, Float.class);
             String strategy = o.getProperties().get("Strategy", "straight", String.class);
-            if (strategy.equals("boss")){
-                isBoss = true;
-            }
+            boolean isBoss = strategy.equalsIgnoreCase("boss"); // propre à chaque ennemi
             String skin = o.getProperties().get("Skin", "enemy.png", String.class);
             int hp = o.getProperties().get("hp", 10, Integer.class);
             

@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -30,8 +29,7 @@ public class GameRenderer {
 
     private final Map<String, Texture> textures = new HashMap<>();
 
-    private final Rectangle playButton = new Rectangle();
-    private final Rectangle quitButton = new Rectangle();
+    private final MenuRenderer menu = new MenuRenderer();
 
     private GameManager shownGame;
     private float shownHp;
@@ -179,116 +177,11 @@ public class GameRenderer {
     }
 
     public void renderMenu() {
-
-        ScreenUtils.clear(0, 0, 0, 1);
-
-        float width = Gdx.graphics.getWidth();
-        float height = Gdx.graphics.getHeight();
-
-        playButton.set(
-                width / 2 - 120, height / 2 - 30, 240, 50
-        );
-
-        quitButton.set(
-                width / 2 - 120, height / 2 - 100, 240, 50
-        );
-
-        float mouseX = Gdx.input.getX();
-        float mouseY = height - Gdx.input.getY();
-
-        batch.begin();
-
-        draw("menu_background.png",
-                new Rectangle(0, 0, width, height));
-
-        batch.end();
-
-        shapes.begin(ShapeRenderer.ShapeType.Filled);
-
-        if (playButton.contains(mouseX, mouseY)) {
-            shapes.setColor(0.2f, 0.6f, 0.9f, 1);
-        } else {
-            shapes.setColor(0.1f, 0.4f, 0.7f, 1);
-        }
-
-        shapes.rect(
-                playButton.x,
-                playButton.y,
-                playButton.width,
-                playButton.height
-        );
-
-        if (quitButton.contains(mouseX, mouseY)) {
-            shapes.setColor(0.7f, 0.2f, 0.2f, 1);
-        } else {
-            shapes.setColor(0.15f, 0.2f, 0.3f, 1);
-        }
-
-        shapes.rect(
-                quitButton.x,
-                quitButton.y,
-                quitButton.width,
-                quitButton.height
-        );
-
-        shapes.end();
-
-        batch.begin();
-
-        font.setColor(Color.WHITE);
-
-        font.getData().setScale(3f);
-
-        font.draw(
-                batch,
-                "AIRPLANE SHOOTER",
-                0,
-                height * 0.75f,
-                width,
-                Align.center,
-                false
-        );
-
-        font.getData().setScale(1.7f);
-
-        drawButtonText("JOUER", playButton);
-        drawButtonText("QUITTER", quitButton);
-
-        font.getData().setScale(1f);
-
-        batch.end();
-    }
-
-    private void drawButtonText(String text, Rectangle button) {
-
-        font.draw(
-                batch,
-                text,
-                button.x,
-                button.y + (button.height
-                        + font.getCapHeight()) / 2,
-                button.width,
-                Align.center,
-                false
-        );
+        menu.render();
     }
 
     public boolean isPlayButtonClicked() {
-
-        return Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)
-                && playButton.contains(
-                Gdx.input.getX(),
-                Gdx.graphics.getHeight() - Gdx.input.getY()
-        );
-    }
-
-    public boolean isQuitButtonClicked() {
-
-        return Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)
-                && quitButton.contains(
-                Gdx.input.getX(),
-                Gdx.graphics.getHeight() - Gdx.input.getY()
-        );
+        return menu.isStartClicked();
     }
 
     private void draw(String skin, Rectangle r) {
@@ -308,6 +201,7 @@ public class GameRenderer {
     }
 
     public void dispose() {
+        menu.dispose();
 
         shapes.dispose();
         batch.dispose();

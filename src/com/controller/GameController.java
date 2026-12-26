@@ -37,11 +37,9 @@ public class GameController extends ApplicationAdapter {
 
             renderer.renderMenu();
 
-            if (renderer.isPlayButtonClicked()) {
+            if (Gdx.input.isKeyJustPressed(Keys.ENTER) || renderer.isPlayButtonClicked()) {
                 newGame();
                 appState = AppState.IN_GAME;
-            } else if (renderer.isQuitButtonClicked()) {
-                Gdx.app.exit();
             }
 
             return;

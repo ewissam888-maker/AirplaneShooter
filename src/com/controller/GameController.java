@@ -4,9 +4,9 @@ import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
 
-import com.model.GameManager;
-import com.model.LevelLoader;
 import com.model.GameData;
+import com.model.GameManager;
+import com.model.GameState;
 import com.view.GameRenderer;
 
 public class GameController extends ApplicationAdapter {
@@ -15,86 +15,73 @@ public class GameController extends ApplicationAdapter {
     private GameRenderer renderer;
     private GameData data;
 
-    private int level = 0;
+    private enum AppState { MENU, IN_GAME }
 
-    private enum State { MENU, PLAYING }
-
-    private State state = State.MENU;
+    private AppState appState = AppState.MENU;
 
     @Override
     public void create() {
-
         data = new GameData(Gdx.files.internal("assets/config.json"));
         renderer = new GameRenderer();
     }
 
     private void newGame() {
-
-        GM = new GameManager(
-                LevelLoader.load(data.levels[level]),
-                data.playerHp,
-                data.playerSpeed
-        );
-        renderer.setBackground(LevelLoader.loadBackground(data.levels[level]));
+        GM = new GameManager(data);
+        renderer.setBackground(GM.getCurrentBackground());
     }
 
     @Override
     public void render() {
 
-        // Gestion du menu
-        if (state == State.MENU) {
+        if (appState == AppState.MENU) {
 
             renderer.renderMenu();
 
-            // Bouton JOUER
             if (renderer.isPlayButtonClicked()) {
-
-                level = 0;
                 newGame();
-                state = State.PLAYING;
-
-                // Bouton QUITTER
+                appState = AppState.IN_GAME;
             } else if (renderer.isQuitButtonClicked()) {
-
                 Gdx.app.exit();
             }
 
             return;
         }
 
-        // Déplacement du joueur
-        float dx = 0, dy = 0;
+        GameState state = GM.getCurrentState();
 
-        if (Gdx.input.isKeyPressed(Keys.LEFT))  dx = -1;
-        if (Gdx.input.isKeyPressed(Keys.RIGHT)) dx = 1;
-        if (Gdx.input.isKeyPressed(Keys.DOWN))  dy = -1;
-        if (Gdx.input.isKeyPressed(Keys.UP))    dy = 1;
+        if (state == GameState.PLAYING) {
+            float dx = 0, dy = 0;
 
-        GM.getPlayer().setDirection(dx, dy);
+            if (Gdx.input.isKeyPressed(Keys.LEFT))  dx = -1;
+            if (Gdx.input.isKeyPressed(Keys.RIGHT)) dx = 1;
+            if (Gdx.input.isKeyPressed(Keys.DOWN))  dy = -1;
+            if (Gdx.input.isKeyPressed(Keys.UP))    dy = 1;
 
-        // Tirer avec Espace
-        if (Gdx.input.isKeyJustPressed(Keys.SPACE)) {
-            GM.shoot();
-        }
+            GM.getPlayer().setDirection(dx, dy);
 
-        GM.update(Gdx.graphics.getDeltaTime());
+            if (Gdx.input.isKeyJustPressed(Keys.SPACE)) {
+                GM.shoot();
+            }
 
-        // Vérifier si le joueur a perdu
-        if (GM.isGameOver()) {
+            GM.update(Gdx.graphics.getDeltaTime());
+            renderer.setBackground(GM.getCurrentBackground());
 
-            state = State.MENU;
+        } else if (state == GameState.LEVEL_TRANSITION) {
+            boolean confirm = !GM.getCurrentLevelConfig().requireKeyPress
+                    || Gdx.input.isKeyJustPressed(Keys.ENTER);
+            if (confirm) {
+                GM.confirmTransition();
+                if (GM.getCurrentState() == GameState.VICTORY) {
+                    appState = AppState.MENU;
+                    return;
+                }
+                renderer.setBackground(GM.getCurrentBackground());
+            }
 
-        } else if (GM.getEnemies().isEmpty()) {
-
-            level++;
-
-            if (level < data.levels.length) {
-
-                newGame();
-
-            } else {
-
-                state = State.MENU;
+        } else if (state == GameState.GAME_OVER) {
+            if (Gdx.input.isKeyJustPressed(Keys.ENTER)) {
+                appState = AppState.MENU;
+                return;
             }
         }
 

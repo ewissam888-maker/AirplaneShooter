@@ -11,11 +11,14 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.ScreenUtils;
 
 import com.model.Enemy;
+import com.model.GameData.LevelConfig;
 import com.model.GameManager;
+import com.model.GameState;
+import com.model.LevelStats;
 import com.model.Tir;
 
 public class GameRenderer {
@@ -30,15 +33,21 @@ public class GameRenderer {
     private final Rectangle playButton = new Rectangle();
     private final Rectangle quitButton = new Rectangle();
 
-    private GameManager shownGame;   // partie dont on affiche la barre
-    private float shownHp;           // hp affichés, qui rattrapent les vrais
+    private GameManager shownGame;
+    private float shownHp;
 
     public void setBackground(String name) {
         background = name;
     }
 
-    // Affichage du jeu
     public void render(GameManager GM) {
+
+        if (GM.getCurrentState() == GameState.LEVEL_TRANSITION
+                || GM.getCurrentState() == GameState.VICTORY
+                || GM.getCurrentState() == GameState.GAME_OVER) {
+            renderTransition(GM);
+            return;
+        }
 
         ScreenUtils.clear(0, 0, 0.2f, 1);
 
@@ -66,12 +75,11 @@ public class GameRenderer {
         shapes.end();
     }
 
-    // Barre de vie qui descend progressivement
     private void drawHealthBar(GameManager GM) {
         int hp = GM.getPlayer().getHp();
         int maxHp = GM.getPlayer().getMaxHp();
 
-        if (GM != shownGame) {       // nouveau niveau : barre remise à jour
+        if (GM != shownGame) {
             shownGame = GM;
             shownHp = hp;
         }
@@ -84,7 +92,92 @@ public class GameRenderer {
         shapes.rect(10, 570, 200 * ratio, 18);
     }
 
-    // Affichage du menu
+    private void renderTransition(GameManager GM) {
+
+        boolean isGameOver = GM.getCurrentState() == GameState.GAME_OVER;
+
+        if (isGameOver) {
+            ScreenUtils.clear(0.2f, 0.05f, 0.05f, 1);
+        } else {
+            ScreenUtils.clear(0, 0, 0.15f, 1);
+        }
+
+        LevelConfig config = GM.getCurrentLevelConfig();
+        LevelStats stats = GM.getLevelStats();
+        float width = Gdx.graphics.getWidth();
+        float y = 480f;
+        float spacing = 38f;
+
+        batch.begin();
+
+        font.getData().setScale(2f);
+        if (isGameOver) {
+            font.setColor(Color.SALMON);
+            font.draw(batch, config.gameOverTitle, 0, y, width, Align.center, false);
+        } else {
+            font.setColor(Color.WHITE);
+            font.draw(batch, config.transitionTitle, 0, y, width, Align.center, false);
+        }
+        y -= spacing * 1.3f;
+
+        font.setColor(Color.WHITE);
+        font.getData().setScale(1.3f);
+        font.draw(
+            batch,
+            "Progression : Niveau " + stats.getCurrentLevelNumber() + " / " + stats.getTotalLevels(),
+            0,
+            y,
+            width,
+            Align.center,
+            false
+        );
+        y -= spacing * 1.5f;
+
+        for (String key : config.displayedStats) {
+            String line = formatStatLine(key, stats, config);
+            if (line != null) {
+                font.draw(batch, line, 0, y, width, Align.center, false);
+                y -= spacing;
+            }
+        }
+
+        y -= spacing * 0.6f;
+
+        if (!isGameOver) {
+            if (GM.hasNextLevel()) {
+                font.setColor(Color.CYAN);
+                font.draw(batch, "Niveau suivant : " + GM.getNextLevelName(), 0, y, width, Align.center, false);
+            } else {
+                font.setColor(Color.GOLD);
+                font.draw(batch, "Tous les niveaux sont terminés !", 0, y, width, Align.center, false);
+            }
+            y -= spacing * 1.5f;
+        }
+
+        font.setColor(Color.LIGHT_GRAY);
+        String prompt = (!isGameOver && GM.hasNextLevel())
+                ? "Appuyez sur ENTRÉE pour continuer..."
+                : "Appuyez sur ENTRÉE pour revenir au menu...";
+        font.draw(batch, prompt, 0, y, width, Align.center, false);
+
+        font.getData().setScale(1f);
+        batch.end();
+    }
+
+    private String formatStatLine(String key, LevelStats stats, LevelConfig config) {
+        switch (key) {
+            case "hpLost":
+            case "livesLost":
+                return "Points de vie perdus : " + stats.getHpLost();
+            case "enemiesMissed":
+                return "Vaisseaux ennemis ratés : " + stats.getEnemiesMissed() + " / " + config.maxEnemiesMissed;
+            case "enemiesDestroyed":
+                return "Vaisseaux ennemis détruits : " + stats.getEnemiesDestroyed();
+            default:
+                return null;
+        }
+    }
+
     public void renderMenu() {
 
         ScreenUtils.clear(0, 0, 0, 1);
@@ -92,7 +185,6 @@ public class GameRenderer {
         float width = Gdx.graphics.getWidth();
         float height = Gdx.graphics.getHeight();
 
-        // Position des boutons
         playButton.set(
                 width / 2 - 120, height / 2 - 30, 240, 50
         );
@@ -101,11 +193,9 @@ public class GameRenderer {
                 width / 2 - 120, height / 2 - 100, 240, 50
         );
 
-        // Position de la souris
         float mouseX = Gdx.input.getX();
         float mouseY = height - Gdx.input.getY();
 
-        // Image de fond
         batch.begin();
 
         draw("menu_background.png",
@@ -113,10 +203,8 @@ public class GameRenderer {
 
         batch.end();
 
-        // Dessiner les boutons
         shapes.begin(ShapeRenderer.ShapeType.Filled);
 
-        // Bouton JOUER
         if (playButton.contains(mouseX, mouseY)) {
             shapes.setColor(0.2f, 0.6f, 0.9f, 1);
         } else {
@@ -130,7 +218,6 @@ public class GameRenderer {
                 playButton.height
         );
 
-        // Bouton QUITTER
         if (quitButton.contains(mouseX, mouseY)) {
             shapes.setColor(0.7f, 0.2f, 0.2f, 1);
         } else {
@@ -146,7 +233,6 @@ public class GameRenderer {
 
         shapes.end();
 
-        // Affichage du texte
         batch.begin();
 
         font.setColor(Color.WHITE);
@@ -173,7 +259,6 @@ public class GameRenderer {
         batch.end();
     }
 
-    // Centrer les textes des boutons
     private void drawButtonText(String text, Rectangle button) {
 
         font.draw(
@@ -188,7 +273,6 @@ public class GameRenderer {
         );
     }
 
-    // Détecter un clic sur JOUER
     public boolean isPlayButtonClicked() {
 
         return Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)
@@ -198,7 +282,6 @@ public class GameRenderer {
         );
     }
 
-    // Détecter un clic sur QUITTER
     public boolean isQuitButtonClicked() {
 
         return Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)
@@ -208,7 +291,6 @@ public class GameRenderer {
         );
     }
 
-    // Charger et afficher les images (ignore proprement si le fichier est absent)
     private void draw(String skin, Rectangle r) {
 
         if (skin == null || !Gdx.files.internal("assets/images/" + skin).exists()) {

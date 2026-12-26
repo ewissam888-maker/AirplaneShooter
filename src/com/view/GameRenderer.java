@@ -208,8 +208,12 @@ public class GameRenderer {
         );
     }
 
-    // Charger et afficher les images
+    // Charger et afficher les images (ignore proprement si le fichier est absent)
     private void draw(String skin, Rectangle r) {
+
+        if (skin == null || !Gdx.files.internal("assets/images/" + skin).exists()) {
+            return;
+        }
 
         Texture texture = textures.computeIfAbsent(
                 skin,

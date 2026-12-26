@@ -6,49 +6,49 @@
  <objectgroup id="1" name="enemies">
   <object id="1" name="enemy" x="1000" y="160" width="48" height="34">
    <properties>
-    <property name="movement" value="straight"/>
+    <property name="Strategy" value="Straight"/>
     <property name="speed" type="float" value="160"/>
    </properties>
   </object>
   <object id="2" name="enemy" x="1180" y="420" width="48" height="34">
    <properties>
-    <property name="movement" value="zigzag"/>
+    <property name="Strategy" value="Sine"/>
     <property name="speed" type="float" value="170"/>
    </properties>
   </object>
   <object id="3" name="enemy" x="1350" y="280" width="48" height="34">
    <properties>
-    <property name="movement" value="straight"/>
+    <property name="Strategy" value="Straight"/>
     <property name="speed" type="float" value="200"/>
    </properties>
   </object>
   <object id="4" name="enemy" x="1500" y="140" width="48" height="34">
    <properties>
-    <property name="movement" value="zigzag"/>
+    <property name="Strategy" value="Sine"/>
     <property name="speed" type="float" value="180"/>
    </properties>
   </object>
   <object id="5" name="enemy" x="1650" y="480" width="48" height="34">
    <properties>
-    <property name="movement" value="straight"/>
+    <property name="Strategy" value="Straight"/>
     <property name="speed" type="float" value="220"/>
    </properties>
   </object>
   <object id="6" name="enemy" x="1800" y="320" width="48" height="34">
    <properties>
-    <property name="movement" value="zigzag"/>
+    <property name="Strategy" value="Sine"/>
     <property name="speed" type="float" value="190"/>
    </properties>
   </object>
   <object id="7" name="enemy" x="1950" y="200" width="48" height="34">
    <properties>
-    <property name="movement" value="straight"/>
+    <property name="Strategy" value="Straight"/>
     <property name="speed" type="float" value="260"/>
    </properties>
   </object>
   <object id="8" name="enemy" x="2100" y="400" width="48" height="34">
    <properties>
-    <property name="movement" value="zigzag"/>
+    <property name="Strategy" value="Sine"/>
     <property name="speed" type="float" value="240"/>
    </properties>
   </object>

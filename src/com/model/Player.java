@@ -41,7 +41,6 @@ public class Player extends GameObject {
         hitbox.x += directionX * SPEED * dt;
         hitbox.y += directionY * SPEED * dt;
         hitbox.x = MathUtils.clamp(hitbox.x, 0, 960 - hitbox.width);
-        hitbox.y = MathUtils.clamp(hitbox.y, 0, 600 - hitbox.height);
-    }
+        hitbox.y = MathUtils.clamp(hitbox.y, 0, 550 - hitbox.height);    }
 	
 }

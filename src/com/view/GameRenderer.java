@@ -5,10 +5,14 @@ import java.util.Map;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
@@ -22,9 +26,24 @@ import com.model.Tir;
 
 public class GameRenderer {
 
+    private static final float HUD_Y = 550f;
+    private static final float HUD_WIDTH = 960f;
+    private static final float HP_X = 740f;
+    private static final float HP_Y = 559f;
+    private static final float HP_WIDTH = 200f;
+    private static final float HP_HEIGHT = 13f;
+    private static final Color HP_TRACK = Color.valueOf("28313D");
+    private static final Color HP_BORDER = Color.valueOf("667383");
+    private static final Color HP_GREEN = Color.valueOf("43D68B");
+    private static final Color HP_AMBER = Color.valueOf("F3B643");
+    private static final Color HP_RED = Color.valueOf("F05B61");
+
     private final ShapeRenderer shapes = new ShapeRenderer();
     private final SpriteBatch batch = new SpriteBatch();
     private final BitmapFont font = new BitmapFont();
+    private final BitmapFont hudTitleFont;
+    private final BitmapFont hudLabelFont;
+    private final GlyphLayout hudLayout = new GlyphLayout();
     private String background = "background.jpg";
 
     private final Map<String, Texture> textures = new HashMap<>();
@@ -33,6 +52,22 @@ public class GameRenderer {
 
     private GameManager shownGame;
     private float shownHp;
+
+    public GameRenderer() {
+        // Même police que le menu et le bandeau de l'ancien projet.
+        FreeTypeFontGenerator generator =
+                new FreeTypeFontGenerator(Gdx.files.internal("assets/font.ttf"));
+        try {
+            FreeTypeFontGenerator.FreeTypeFontParameter parameter =
+                    new FreeTypeFontGenerator.FreeTypeFontParameter();
+            parameter.size = 20;
+            hudTitleFont = generator.generateFont(parameter);
+            parameter.size = 15;
+            hudLabelFont = generator.generateFont(parameter);
+        } finally {
+            generator.dispose();
+        }
+    }
 
     public void setBackground(String name) {
         background = name;
@@ -68,9 +103,20 @@ public class GameRenderer {
             shapes.rect(r.x, r.y, r.width, r.height);
         }
 
-        drawHealthBar(GM);
-
         shapes.end();
+
+        // Le HUD est dessiné en dernier, par-dessus le jeu.
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        shapes.setColor(0, 0, 0, 0.5f);
+        shapes.rect(0, HUD_Y, HUD_WIDTH, 50);
+        drawHealthBar(GM);
+        shapes.end();
+
+        batch.begin();
+        drawHudTexts(GM);
+        batch.end();
     }
 
     private void drawHealthBar(GameManager GM) {
@@ -83,11 +129,38 @@ public class GameRenderer {
         }
         shownHp = Math.max(hp, shownHp - 40 * Gdx.graphics.getDeltaTime());
 
-        float ratio = shownHp / maxHp;
-        shapes.setColor(Color.DARK_GRAY);
-        shapes.rect(10, 570, 200, 18);
-        shapes.setColor(ratio > 0.3f ? Color.GREEN : Color.RED);
-        shapes.rect(10, 570, 200 * ratio, 18);
+        float ratio = maxHp > 0 ? MathUtils.clamp(shownHp / maxHp, 0f, 1f) : 0f;
+        float actualRatio = maxHp > 0 ? MathUtils.clamp((float) hp / maxHp, 0f, 1f) : 0f;
+
+        // Bordure + fond toujours visible, même lorsque la barre est vide.
+        shapes.setColor(HP_BORDER);
+        shapes.rect(HP_X - 1, HP_Y - 1, HP_WIDTH + 2, HP_HEIGHT + 2);
+        shapes.setColor(HP_TRACK);
+        shapes.rect(HP_X, HP_Y, HP_WIDTH, HP_HEIGHT);
+        if (ratio > 0f) {
+            shapes.setColor(actualRatio > 0.5f ? HP_GREEN
+                    : actualRatio > 0.3f ? HP_AMBER : HP_RED);
+            shapes.rect(HP_X, HP_Y, HP_WIDTH * ratio, HP_HEIGHT);
+        }
+    }
+
+    private void drawHudTexts(GameManager GM) {
+        hudLabelFont.setColor(Color.WHITE);
+        hudLabelFont.draw(batch, "ENNEMIS DÉTRUITS  " + GM.getLevelStats().getEnemiesDestroyed(), 20, 582);
+
+        // Le nom dépend du niveau chargé via config.json, pas du renderer.
+        String levelName = GM.getCurrentLevelConfig().name;
+        hudTitleFont.setColor(Color.WHITE);
+        hudTitleFont.getData().setScale(1f);
+        hudLayout.setText(hudTitleFont, levelName);
+        if (hudLayout.width > 440f) {
+            hudTitleFont.getData().setScale(440f / hudLayout.width);
+        }
+        hudTitleFont.draw(batch, levelName, 260, 582, 440, Align.center, false);
+        hudTitleFont.getData().setScale(1f);
+
+        String hpText = "VIE  " + GM.getPlayer().getHp() + " / " + GM.getPlayer().getMaxHp();
+        hudLabelFont.draw(batch, hpText, HP_X, 590, HP_WIDTH, Align.center, false);
     }
 
     private void renderTransition(GameManager GM) {
@@ -206,6 +279,8 @@ public class GameRenderer {
         shapes.dispose();
         batch.dispose();
         font.dispose();
+        hudTitleFont.dispose();
+        hudLabelFont.dispose();
 
         for (Texture t : textures.values()) {
             t.dispose();

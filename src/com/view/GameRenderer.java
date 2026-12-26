@@ -30,6 +30,9 @@ public class GameRenderer {
     private final Rectangle playButton = new Rectangle();
     private final Rectangle quitButton = new Rectangle();
 
+    private GameManager shownGame;   // partie dont on affiche la barre
+    private float shownHp;           // hp affichés, qui rattrapent les vrais
+
     public void setBackground(String name) {
         background = name;
     }
@@ -58,13 +61,27 @@ public class GameRenderer {
             shapes.rect(r.x, r.y, r.width, r.height);
         }
 
-        shapes.setColor(Color.GREEN);
-
-        for (int i = 0; i < GM.getLives(); i++) {
-            shapes.rect(10 + i * 25, 570, 18, 18);
-        }
+        drawHealthBar(GM);
 
         shapes.end();
+    }
+
+    // Barre de vie qui descend progressivement
+    private void drawHealthBar(GameManager GM) {
+        int hp = GM.getPlayer().getHp();
+        int maxHp = GM.getPlayer().getMaxHp();
+
+        if (GM != shownGame) {       // nouveau niveau : barre remise à jour
+            shownGame = GM;
+            shownHp = hp;
+        }
+        shownHp = Math.max(hp, shownHp - 40 * Gdx.graphics.getDeltaTime());
+
+        float ratio = shownHp / maxHp;
+        shapes.setColor(Color.DARK_GRAY);
+        shapes.rect(10, 570, 200, 18);
+        shapes.setColor(ratio > 0.3f ? Color.GREEN : Color.RED);
+        shapes.rect(10, 570, 200 * ratio, 18);
     }
 
     // Affichage du menu
@@ -77,11 +94,11 @@ public class GameRenderer {
 
         // Position des boutons
         playButton.set(
-            width / 2 - 120, height / 2 - 30, 240, 50
+                width / 2 - 120, height / 2 - 30, 240, 50
         );
 
         quitButton.set(
-            width / 2 - 120, height / 2 - 100, 240, 50
+                width / 2 - 120, height / 2 - 100, 240, 50
         );
 
         // Position de la souris
@@ -92,7 +109,7 @@ public class GameRenderer {
         batch.begin();
 
         draw("menu_background.png",
-             new Rectangle(0, 0, width, height));
+                new Rectangle(0, 0, width, height));
 
         batch.end();
 
@@ -107,10 +124,10 @@ public class GameRenderer {
         }
 
         shapes.rect(
-            playButton.x,
-            playButton.y,
-            playButton.width,
-            playButton.height
+                playButton.x,
+                playButton.y,
+                playButton.width,
+                playButton.height
         );
 
         // Bouton QUITTER
@@ -121,10 +138,10 @@ public class GameRenderer {
         }
 
         shapes.rect(
-            quitButton.x,
-            quitButton.y,
-            quitButton.width,
-            quitButton.height
+                quitButton.x,
+                quitButton.y,
+                quitButton.width,
+                quitButton.height
         );
 
         shapes.end();
@@ -137,13 +154,13 @@ public class GameRenderer {
         font.getData().setScale(3f);
 
         font.draw(
-            batch,
-            "AIRPLANE SHOOTER",
-            0,
-            height * 0.75f,
-            width,
-            Align.center,
-            false
+                batch,
+                "AIRPLANE SHOOTER",
+                0,
+                height * 0.75f,
+                width,
+                Align.center,
+                false
         );
 
         font.getData().setScale(1.7f);
@@ -160,14 +177,14 @@ public class GameRenderer {
     private void drawButtonText(String text, Rectangle button) {
 
         font.draw(
-            batch,
-            text,
-            button.x,
-            button.y + (button.height
-                + font.getCapHeight()) / 2,
-            button.width,
-            Align.center,
-            false
+                batch,
+                text,
+                button.x,
+                button.y + (button.height
+                        + font.getCapHeight()) / 2,
+                button.width,
+                Align.center,
+                false
         );
     }
 
@@ -175,30 +192,30 @@ public class GameRenderer {
     public boolean isPlayButtonClicked() {
 
         return Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)
-            && playButton.contains(
+                && playButton.contains(
                 Gdx.input.getX(),
                 Gdx.graphics.getHeight() - Gdx.input.getY()
-            );
+        );
     }
 
     // Détecter un clic sur QUITTER
     public boolean isQuitButtonClicked() {
 
         return Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)
-            && quitButton.contains(
+                && quitButton.contains(
                 Gdx.input.getX(),
                 Gdx.graphics.getHeight() - Gdx.input.getY()
-            );
+        );
     }
 
     // Charger et afficher les images
     private void draw(String skin, Rectangle r) {
 
         Texture texture = textures.computeIfAbsent(
-            skin,
-            name -> new Texture(
-                Gdx.files.internal("assets/images/" + name)
-            )
+                skin,
+                name -> new Texture(
+                        Gdx.files.internal("assets/images/" + name)
+                )
         );
 
         batch.draw(texture, r.x, r.y, r.width, r.height);

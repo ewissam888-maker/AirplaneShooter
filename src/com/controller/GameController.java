@@ -31,9 +31,9 @@ public class GameController extends ApplicationAdapter {
     private void newGame() {
 
         GM = new GameManager(
-            LevelLoader.load(data.levels[level]),
-            data.lives,
-            data.playerSpeed
+                LevelLoader.load(data.levels[level]),
+                data.playerHp,
+                data.playerSpeed
         );
         renderer.setBackground(LevelLoader.loadBackground(data.levels[level]));
     }
@@ -53,7 +53,7 @@ public class GameController extends ApplicationAdapter {
                 newGame();
                 state = State.PLAYING;
 
-            // Bouton QUITTER
+                // Bouton QUITTER
             } else if (renderer.isQuitButtonClicked()) {
 
                 Gdx.app.exit();
@@ -80,7 +80,7 @@ public class GameController extends ApplicationAdapter {
         GM.update(Gdx.graphics.getDeltaTime());
 
         // Vérifier si le joueur a perdu
-        if (GM.getLives() <= 0) {
+        if (GM.isGameOver()) {
 
             state = State.MENU;
 

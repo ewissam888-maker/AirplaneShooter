@@ -8,26 +8,24 @@ public class GameManager {
     private final Player player;
     private final ArrayList<Tir> tirs = new ArrayList<>();
     private final ArrayList<Enemy> enemies;
-    private int lives;
-    
-    
-    public GameManager(ArrayList<Enemy> enemies, int lives, int playerSpeed) {
+
+
+    public GameManager(ArrayList<Enemy> enemies, int playerHp, int playerSpeed) {
         this.enemies = enemies;
-        this.lives = lives;
-        this.player = new Player(60, 280, playerSpeed);
+        this.player = new Player(60, 280, playerSpeed, playerHp);
         System.out.println("Vitesse joueur : " + playerSpeed);
     }
 
     public void shoot() {
-    	if (lives <= 0 || tirs.size() >= 3) return;
+        if (isGameOver() || tirs.size() >= 3) return;
         Rectangle p = player.getHitbox();
         tirs.add(new Tir(p.x + p.width, p.y + p.height / 2));
     }
 
     public void update(float dt) {
-    	if (lives <= 0) return;
-    	
-        
+        if (isGameOver()) return;
+
+
         player.update(dt);
         for (Tir t : tirs) {
             t.update(dt);
@@ -49,11 +47,11 @@ public class GameManager {
         }
         return false;
     }
-    
+
     private boolean hitsPlayer(Enemy e) {
         if (player.getHitbox().overlaps(e.getHitbox())) {
-            lives--;
-            return true;
+            player.takeDamage(e.getIsBoss() ? 40 : 20);
+            return !e.getIsBoss();   // le boss reste après le choc
         }
         return false;
     }
@@ -61,13 +59,13 @@ public class GameManager {
     public Player getPlayer() {
         return player;
     }
-    
-    
+
+
 
     public ArrayList<Tir> getTirs() {
         return tirs;
     }
-    
+
     public ArrayList<Enemy> getEnemies() { return enemies; }
-    public int getLives() { return lives; }
+    public boolean isGameOver() { return player.getHp() <= 0; }
 }

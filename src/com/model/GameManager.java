@@ -11,6 +11,7 @@ public class GameManager {
     private final Player player;
     private final ArrayList<Tir> tirs = new ArrayList<>();
     private final ArrayList<Enemy> enemies = new ArrayList<>();
+    private final ArrayList<Tir> bossTirs = new ArrayList<>();
 
     private final List<LevelConfig> levels;
     private int currentLevelIndex = 0;
@@ -33,6 +34,7 @@ public class GameManager {
         this.enemies.addAll(LevelLoader.load(currentConfig.mapFile));
         this.currentBackground = LevelLoader.loadBackground(currentConfig.mapFile);
         this.tirs.clear();
+        this.bossTirs.clear();
         this.currentState = GameState.PLAYING;
     }
 
@@ -49,7 +51,12 @@ public class GameManager {
         for (Tir t : tirs) {
             t.update(dt);
         }
-        for (Enemy e : enemies) e.update(dt);
+        for (Enemy e : enemies) {
+            e.update(dt);
+            if (e.readyToShoot(dt)) bossShoot(e);
+        }
+        for (Tir t : bossTirs) t.update(dt);
+        bossTirs.removeIf(t -> bossTirHitsPlayer(t) || t.isOffScreen());
 
         enemies.removeIf(e -> {
             if (hitsEnemy(e)) {
@@ -74,6 +81,19 @@ public class GameManager {
         } else if (enemies.isEmpty()) {
             currentState = GameState.LEVEL_TRANSITION;
         }
+    }
+    
+    private void bossShoot(Enemy boss) {
+        Rectangle b = boss.getHitbox();
+        bossTirs.add(new Tir(b.x, b.y + b.height / 2, -400, 20));
+    }
+
+    private boolean bossTirHitsPlayer(Tir t) {
+        if (!player.getHitbox().overlaps(t.getHitbox())) return false;
+        int hpBefore = player.getHp();
+        player.takeDamage(t.getDamage());
+        levelStats.recordHpLost(hpBefore - player.getHp());
+        return true;
     }
 
     public void confirmTransition() {
@@ -124,6 +144,7 @@ public class GameManager {
     public String getCurrentBackground() { return currentBackground; }
     public GameState getCurrentState() { return currentState; }
     public LevelStats getLevelStats() { return levelStats; }
+    public ArrayList<Tir> getBossTirs() { return bossTirs; }
     public Player getPlayer() { return player; }
     public ArrayList<Tir> getTirs() { return tirs; }
     public ArrayList<Enemy> getEnemies() { return enemies; }

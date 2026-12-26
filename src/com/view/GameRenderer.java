@@ -102,6 +102,12 @@ public class GameRenderer {
             Rectangle r = t.getHitbox();
             shapes.rect(r.x, r.y, r.width, r.height);
         }
+        
+        shapes.setColor(Color.RED);
+        for (Tir t : GM.getBossTirs()) {
+            Rectangle r = t.getHitbox();
+            shapes.rect(r.x, r.y, r.width, r.height);
+        }
 
         shapes.end();
 
@@ -118,6 +124,8 @@ public class GameRenderer {
         drawHudTexts(GM);
         batch.end();
     }
+    
+    
 
     private void drawHealthBar(GameManager GM) {
         int hp = GM.getPlayer().getHp();

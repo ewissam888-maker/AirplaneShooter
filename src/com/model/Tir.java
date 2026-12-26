@@ -2,18 +2,29 @@ package com.model;
 
 public class Tir extends GameObject{
 	
-	private static final float SPEED = 600;
+	private static final float SPEED = 600; // Vitesse tir du joueur
+	private final float speed; // Vitesse du joueur ou celle du boss
     private int damage;
 	
-	public Tir(float x,float y)
+    
+    // Deux constructeurs Java reconnait lequel utiliser selon le nb arguments
+    
+    
+	public Tir(float x,float y) // Tir du joueur : On appelle le constructeur à 4 arg 
 	{
-		super(x,y,12,4);
-        this.damage=10;
+		this(x, y, SPEED, 10);
+	}
+	
+	public Tir(float x, float y, float speed, int damage) // Tir du boss
+	{
+		super(x, y, 12, 4);
+		this.speed = speed;
+		this.damage = damage;
 	}
 	
 	@Override
     public void update(float dt) {
-        hitbox.x += dt * SPEED;
+        hitbox.x += dt * speed;
         
     }
 

@@ -1,4 +1,6 @@
-package com.model;
+package com.model.bonuses;
+
+import com.model.objects.Player;
 
 /** Double les dégâts des tirs pendant quelques secondes. */
 public class DoubleDamageEffect implements BonusEffect {

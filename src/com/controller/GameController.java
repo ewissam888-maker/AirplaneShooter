@@ -3,10 +3,9 @@ package com.controller;
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
-
-import com.model.GameData;
 import com.model.GameManager;
 import com.model.GameState;
+import com.model.loader.GameData;
 import com.view.GameRenderer;
 
 public class GameController extends ApplicationAdapter {

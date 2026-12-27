@@ -1,4 +1,4 @@
-package com.model;
+package com.model.bonuses;
 
 import java.util.HashMap;
 import java.util.Map;

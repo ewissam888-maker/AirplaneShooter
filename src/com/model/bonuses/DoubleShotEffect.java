@@ -1,4 +1,6 @@
-package com.model;
+package com.model.bonuses;
+
+import com.model.objects.Player;
 
 /** Double les tirs du joueur pendant quelques secondes. */
 public class DoubleShotEffect implements BonusEffect {

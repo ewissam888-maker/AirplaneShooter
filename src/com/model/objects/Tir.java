@@ -1,9 +1,9 @@
-package com.model;
+package com.model.objects;
 
 public class Tir extends GameObject{
 
-	static final float SPEED = 600; // Vitesse tir du joueur
-	static final int DAMAGE = 10;   // Dégâts de base du joueur
+	private static final float SPEED = 600; // Vitesse tir du joueur
+	private static final int DAMAGE = 10;   // Dégâts de base du joueur
 	private final float speed; // Vitesse du joueur ou celle du boss
 	private int damage;
 
@@ -38,4 +38,7 @@ public class Tir extends GameObject{
 		}
 		return false;
 	}
+	
+	public static float getBaseSpeed()  { return SPEED; }
+	public static int getBaseDamage()   { return DAMAGE; }
 }

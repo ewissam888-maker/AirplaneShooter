@@ -1,4 +1,4 @@
-package com.model;
+package com.model.loader;
 
 import java.util.ArrayList;
 
@@ -8,6 +8,18 @@ import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.math.Rectangle;
+import com.model.bonuses.BonusEffect;
+import com.model.bonuses.BonusFactory;
+import com.model.bonuses.DoubleDamageEffect;
+import com.model.bonuses.DoubleShotEffect;
+import com.model.bonuses.HealEffect;
+import com.model.movement.ChargeMovement;
+import com.model.movement.MovementFactory;
+import com.model.movement.SineMovement;
+import com.model.movement.StraightMovement;
+import com.model.movement.VerticalMovement;
+import com.model.objects.Bonus;
+import com.model.objects.Enemy;
 
 public class LevelLoader {
 

@@ -1,4 +1,4 @@
-package com.model;
+package com.model.objects;
 
 import com.badlogic.gdx.math.Rectangle;
 

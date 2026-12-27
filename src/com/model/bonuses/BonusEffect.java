@@ -1,4 +1,6 @@
-package com.model;
+package com.model.bonuses;
+
+import com.model.objects.Player;
 
 /**
  * Effet d'un bonus sur le joueur (pattern Strategy).

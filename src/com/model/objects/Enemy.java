@@ -1,4 +1,6 @@
-package com.model;
+package com.model.objects;
+
+import com.model.movement.MovementStrategy;
 
 public class Enemy extends GameObject {
 

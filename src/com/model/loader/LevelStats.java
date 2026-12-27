@@ -1,4 +1,4 @@
-package com.model;
+package com.model.loader;
 
 public class LevelStats {
     private int currentLevelNumber;

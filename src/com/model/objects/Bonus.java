@@ -1,4 +1,6 @@
-package com.model;
+package com.model.objects;
+
+import com.model.bonuses.BonusEffect;
 
 /** Objet à ramasser, qui défile vers la gauche. */
 public class Bonus extends GameObject {

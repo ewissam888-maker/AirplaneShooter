@@ -4,7 +4,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.badlogic.gdx.math.Rectangle;
-import com.model.GameData.LevelConfig;
+import com.model.loader.GameData;
+import com.model.loader.LevelLoader;
+import com.model.loader.LevelStats;
+import com.model.loader.GameData.LevelConfig;
+import com.model.objects.Bonus;
+import com.model.objects.Enemy;
+import com.model.objects.Player;
+import com.model.objects.Tir;
 
 public class GameManager {
 
@@ -59,7 +66,7 @@ public class GameManager {
 
     /** Crée un tir du joueur, avec les dégâts du moment. */
     private Tir createTir(float x, float y) {
-        return new Tir(x, y, Tir.SPEED, Tir.DAMAGE * player.getDamageMultiplier());
+        return new Tir(x, y, Tir.getBaseSpeed(), Tir.getBaseDamage() * player.getDamageMultiplier());
     }
 
     public void update(float dt) {

@@ -16,14 +16,13 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
-
-import com.model.Bonus;
-import com.model.Enemy;
-import com.model.GameData.LevelConfig;
+import com.model.loader.LevelStats;
+import com.model.loader.GameData.LevelConfig;
+import com.model.objects.Bonus;
+import com.model.objects.Enemy;
+import com.model.objects.Tir;
 import com.model.GameManager;
 import com.model.GameState;
-import com.model.LevelStats;
-import com.model.Tir;
 
 public class GameRenderer {
 

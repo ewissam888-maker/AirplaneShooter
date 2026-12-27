@@ -1,4 +1,4 @@
-package com.model;
+package com.model.movement;
 
 import java.util.HashMap;
 import java.util.Map;

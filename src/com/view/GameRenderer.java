@@ -17,6 +17,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
 
+import com.model.Bonus;
 import com.model.Enemy;
 import com.model.GameData.LevelConfig;
 import com.model.GameManager;
@@ -98,6 +99,10 @@ public class GameRenderer {
 
         draw("player.png", GM.getPlayer().getHitbox());
 
+        for (Bonus b : GM.getBonuses()) {
+            draw(b.getSkin(), b.getHitbox());
+        }
+
         for (Enemy e : GM.getEnemies()) {
             draw(e.getSkin(), e.getHitbox());
         }
@@ -112,7 +117,7 @@ public class GameRenderer {
             Rectangle r = t.getHitbox();
             shapes.rect(r.x, r.y, r.width, r.height);
         }
-        
+
         shapes.setColor(Color.RED);
         for (Tir t : GM.getBossTirs()) {
             Rectangle r = t.getHitbox();
@@ -134,8 +139,8 @@ public class GameRenderer {
         drawHudTexts(GM);
         batch.end();
     }
-    
-    
+
+
 
     private void drawHealthBar(GameManager GM) {
         int hp = GM.getPlayer().getHp();
@@ -163,6 +168,19 @@ public class GameRenderer {
     }
 
     private void drawHudTexts(GameManager GM) {
+        if (GM.getPlayer().getDamageMultiplier() > 1) {
+            hudLabelFont.setColor(Color.ORANGE);
+            int seconds = (int) Math.ceil(GM.getPlayer().getDoubleDamageTime());
+            hudLabelFont.draw(batch, "DÉGÂTS x2  " + seconds + " s", 20, 520);
+        }
+
+        // temps restant du double tir, sous le bandeau
+        if (GM.getPlayer().hasDoubleShot()) {
+            hudLabelFont.setColor(Color.YELLOW);
+            int seconds = (int) Math.ceil(GM.getPlayer().getDoubleShotTime());
+            hudLabelFont.draw(batch, "TIR x2  " + seconds + " s", 20, 540);
+        }
+
         hudLabelFont.setColor(Color.WHITE);
         hudLabelFont.draw(batch, "ENNEMIS DÉTRUITS  " + GM.getLevelStats().getEnemiesDestroyed(), 20, 582);
 
@@ -212,13 +230,13 @@ public class GameRenderer {
         font.setColor(Color.WHITE);
         font.getData().setScale(1.3f);
         font.draw(
-            batch,
-            "Progression : Niveau " + stats.getCurrentLevelNumber() + " / " + stats.getTotalLevels(),
-            0,
-            y,
-            width,
-            Align.center,
-            false
+                batch,
+                "Progression : Niveau " + stats.getCurrentLevelNumber() + " / " + stats.getTotalLevels(),
+                0,
+                y,
+                width,
+                Align.center,
+                false
         );
         y -= spacing * 1.5f;
 

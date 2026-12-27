@@ -2,6 +2,7 @@ package com.model;
 
 import java.util.ArrayList;
 
+import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapObject;
 import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
@@ -12,7 +13,12 @@ public class LevelLoader {
 
     private static final MovementFactory FACTORY = new MovementFactory();
 
+    private static final BonusFactory BONUS_FACTORY = new BonusFactory();
+
     static {
+        BONUS_FACTORY.register("health", new HealEffect(20));
+        BONUS_FACTORY.register("doubleShot", new DoubleShotEffect(5));
+        BONUS_FACTORY.register("doubleDamage", new DoubleDamageEffect(5));
         FACTORY.register("straight", new StraightMovement());
         FACTORY.register("sine", new SineMovement());
         FACTORY.register("charge", new ChargeMovement());
@@ -25,6 +31,36 @@ public class LevelLoader {
         return name;
     }
 
+    /**
+     * Lit la couche d'objets "bonuses" (facultative).
+     * Propriétés : Bonus (health ou doubleShot), value, speed, Skin.
+     */
+    public static ArrayList<Bonus> loadBonuses(String path) {
+        TiledMap map = new TmxMapLoader().load(path);
+        ArrayList<Bonus> bonuses = new ArrayList<>();
+        MapLayer layer = map.getLayers().get("bonuses");
+
+        if (layer != null) {
+            for (MapObject o : layer.getObjects()) {
+                Rectangle r = ((RectangleMapObject) o).getRectangle();
+                String type = o.getProperties().get("Bonus", "health", String.class);
+                Float speed = readFloat(o, "speed");
+                BonusEffect effect = BONUS_FACTORY.build(type, readFloat(o, "value"));
+                String skin = o.getProperties().get("Skin", effect.defaultSkin(), String.class);
+                bonuses.add(new Bonus(r.x, r.y, speed != null ? speed : 150, effect, skin));
+            }
+        }
+
+        map.dispose();
+        return bonuses;
+    }
+
+    /** Nombre écrit dans Tiled (int, float ou texte), ou null s'il est absent. */
+    private static Float readFloat(MapObject o, String name) {
+        Object value = o.getProperties().get(name);
+        return value == null ? null : Float.valueOf(value.toString());
+    }
+
     public static ArrayList<Enemy> load(String path) {
         TiledMap map = new TmxMapLoader().load(path);
         ArrayList<Enemy> enemies = new ArrayList<>();
@@ -35,14 +71,14 @@ public class LevelLoader {
             String strategy = o.getProperties().get("Strategy", "straight", String.class);
             String skin = o.getProperties().get("Skin", "enemy.png", String.class);
             int hp = o.getProperties().get("hp", 10, Integer.class);
-            
+
             // Verifier si l'ennemi est un boss 
             boolean isBoss = o.getProperties().get("boss", false, boolean.class);
             String BossStrategy = o.getProperties().get("BossStrategy", "vertically", String.class);
-            
- 
+
+
             String chosenStrategy = isBoss ? BossStrategy : strategy;
-            
+
             enemies.add(new Enemy(r.x, r.y, speed, FACTORY.build(chosenStrategy, isBoss),skin, isBoss,hp));
         }
 

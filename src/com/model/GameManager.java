@@ -12,6 +12,7 @@ public class GameManager {
     private final ArrayList<Tir> tirs = new ArrayList<>();
     private final ArrayList<Enemy> enemies = new ArrayList<>();
     private final ArrayList<Tir> bossTirs = new ArrayList<>();
+    private final ArrayList<Bonus> bonuses = new ArrayList<>();
 
     private final List<LevelConfig> levels;
     private int currentLevelIndex = 0;
@@ -35,19 +36,37 @@ public class GameManager {
         this.currentBackground = LevelLoader.loadBackground(currentConfig.mapFile);
         this.tirs.clear();
         this.bossTirs.clear();
+        this.bonuses.clear();
+        this.bonuses.addAll(LevelLoader.loadBonuses(currentConfig.mapFile));
+        this.player.clearBonuses();
         this.currentState = GameState.PLAYING;
     }
 
+    /** Tire un projectile, ou deux côte à côte avec le bonus. */
     public void shoot() {
-        if (currentState != GameState.PLAYING || isGameOver() || tirs.size() >= 3) return;
+        int maxTirs = player.hasDoubleShot() ? 6 : 3;
+        if (currentState != GameState.PLAYING || isGameOver() || tirs.size() >= maxTirs) return;
         Rectangle p = player.getHitbox();
-        tirs.add(new Tir(p.x + p.width, p.y + p.height / 2));
+        float x = p.x + p.width;
+        float middle = p.y + p.height / 2;
+        if (player.hasDoubleShot()) {
+            tirs.add(createTir(x, middle - 10));
+            tirs.add(createTir(x, middle + 10));
+        } else {
+            tirs.add(createTir(x, middle));
+        }
+    }
+
+    /** Crée un tir du joueur, avec les dégâts du moment. */
+    private Tir createTir(float x, float y) {
+        return new Tir(x, y, Tir.SPEED, Tir.DAMAGE * player.getDamageMultiplier());
     }
 
     public void update(float dt) {
         if (currentState != GameState.PLAYING) return;
 
         player.update(dt);
+        updateBonuses(dt);
         for (Tir t : tirs) {
             t.update(dt);
         }
@@ -82,7 +101,19 @@ public class GameManager {
             currentState = GameState.LEVEL_TRANSITION;
         }
     }
-    
+
+    /** Déplace les bonus et applique ceux que le joueur touche. */
+    private void updateBonuses(float dt) {
+        for (Bonus b : bonuses) b.update(dt);
+        bonuses.removeIf(b -> {
+            if (player.getHitbox().overlaps(b.getHitbox())) {
+                b.applyTo(player);
+                return true;
+            }
+            return b.isOffScreen();
+        });
+    }
+
     private void bossShoot(Enemy boss) {
         Rectangle b = boss.getHitbox();
         bossTirs.add(new Tir(b.x, b.y + b.height / 2, -400, 20));
@@ -146,6 +177,7 @@ public class GameManager {
     public LevelStats getLevelStats() { return levelStats; }
     public ArrayList<Tir> getBossTirs() { return bossTirs; }
     public Player getPlayer() { return player; }
+    public ArrayList<Bonus> getBonuses() { return bonuses; }
     public ArrayList<Tir> getTirs() { return tirs; }
     public ArrayList<Enemy> getEnemies() { return enemies; }
     public boolean isGameOver() { return player.getHp() <= 0; }

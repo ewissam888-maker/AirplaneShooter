@@ -49,7 +49,7 @@ public class GameRenderer {
     private final Map<String, Texture> textures = new HashMap<>();
 
     private final MenuRenderer menu = new MenuRenderer();
-
+    private final AnimatedBackground animatedBackground = new AnimatedBackground();
     private GameManager shownGame;
     private float shownHp;
 
@@ -84,8 +84,18 @@ public class GameRenderer {
 
         ScreenUtils.clear(0, 0, 0.2f, 1);
 
+        boolean animated = "space_animated".equals(background);
+
+        if (animated) {
+            animatedBackground.render(shapes, Gdx.graphics.getDeltaTime());
+        }
+
         batch.begin();
-        draw(background, new Rectangle(0, 0, 960, 600));
+
+        if (!animated) {
+            draw(background, new Rectangle(0, 0, 960, 600));
+        }
+
         draw("player.png", GM.getPlayer().getHitbox());
 
         for (Enemy e : GM.getEnemies()) {

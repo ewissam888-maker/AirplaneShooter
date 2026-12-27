@@ -21,8 +21,7 @@ public class LevelLoader {
 
     public static String loadBackground(String path){
         TiledMap map = new TmxMapLoader().load(path);
-        String name = map.getProperties().get("map","background_espace.jpg", String.class);
-        map.dispose();
+        String name = map.getProperties().get("map", "space_animated", String.class);        map.dispose();
         return name;
     }
 

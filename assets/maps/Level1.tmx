@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="100" height="15" tilewidth="40" tileheight="40" infinite="0" nextlayerid="2" nextobjectid="6">
 <properties>
-  <property name="map" value="background_espace.jpg"/>
- </properties>
+<property name="map" value="space_animated"/> </properties>
  <objectgroup id="1" name="enemies">
   <object id="1" x="1000" y="100" width="48" height="32">
    <properties>

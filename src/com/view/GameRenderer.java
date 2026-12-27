@@ -17,6 +17,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.model.loader.LevelStats;
+import com.model.loader.GameData;
 import com.model.loader.GameData.LevelConfig;
 import com.model.objects.Bonus;
 import com.model.objects.Enemy;
@@ -44,16 +45,29 @@ public class GameRenderer {
     private final BitmapFont hudTitleFont;
     private final BitmapFont hudLabelFont;
     private final GlyphLayout hudLayout = new GlyphLayout();
-    private String background = "background.jpg";
 
     private final Map<String, Texture> textures = new HashMap<>();
 
-    private final MenuRenderer menu = new MenuRenderer();
-    private final AnimatedBackground animatedBackground = new AnimatedBackground();
+    private final MenuRenderer menu;
+    private final boolean backgroundAnimated;
+    private final ScrollingBackground imageBackground;
     private GameManager shownGame;
     private float shownHp;
 
-    public GameRenderer() {
+    public GameRenderer(GameData data) {
+        menu = new MenuRenderer(data.theme);
+        backgroundAnimated = data.animated;
+        if ("space".equals(data.theme)) {
+        	imageBackground = new ScrollingBackground(
+        		    Gdx.files.internal(
+        		        GameData.backgroundImagePath(data.theme)
+        		    )
+        		);
+        } else {
+            imageBackground = new ScrollingBackground(
+                    Gdx.files.internal(GameData.backgroundImagePath(data.theme)));
+        }
+
         // Même police que le menu et le bandeau de l'ancien projet.
         FreeTypeFontGenerator generator =
                 new FreeTypeFontGenerator(Gdx.files.internal("assets/font.ttf"));
@@ -69,8 +83,8 @@ public class GameRenderer {
         }
     }
 
-    public void setBackground(String name) {
-        background = name;
+    public void resetBackground() {
+        imageBackground.reset();
     }
 
     public void render(GameManager GM) {
@@ -84,16 +98,17 @@ public class GameRenderer {
 
         ScreenUtils.clear(0, 0, 0.2f, 1);
 
-        boolean animated = "space_animated".equals(background);
-
-        if (animated) {
-            animatedBackground.render(shapes, Gdx.graphics.getDeltaTime());
-        }
+        // Un dt nul rend le même décor entièrement fixe.
+        float backgroundDt = backgroundAnimated
+                ? Gdx.graphics.getDeltaTime()
+                : 0f;
 
         batch.begin();
 
-        if (!animated) {
-            draw(background, new Rectangle(0, 0, 960, 600));
+        imageBackground.render(batch, backgroundDt);
+
+        if (imageBackground != null) {
+            imageBackground.render(batch, backgroundDt);
         }
 
         draw("player.png", GM.getPlayer().getHitbox());
@@ -310,6 +325,7 @@ public class GameRenderer {
 
     public void dispose() {
         menu.dispose();
+        imageBackground.dispose();
 
         shapes.dispose();
         batch.dispose();

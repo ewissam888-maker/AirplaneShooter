@@ -37,12 +37,6 @@ public class LevelLoader {
         FACTORY.Bossregister("vertically", new VerticalMovement());
     }
 
-    public static String loadBackground(String path){
-        TiledMap map = new TmxMapLoader().load(path);
-        String name = map.getProperties().get("map", "space_animated", String.class);        map.dispose();
-        return name;
-    }
-
     /**
      * Lit la couche d'objets "bonuses" (facultative).
      * Propriétés : Bonus (health ou doubleShot), value, speed, Skin.
@@ -76,7 +70,6 @@ public class LevelLoader {
     public static ArrayList<Enemy> load(String path) {
         TiledMap map = new TmxMapLoader().load(path);
         ArrayList<Enemy> enemies = new ArrayList<>();
-        map.getProperties().get("map","background.png", String.class);
         for (MapObject o : map.getLayers().get("enemies").getObjects()) {
             Rectangle r = ((RectangleMapObject) o).getRectangle();
             float speed = o.getProperties().get("speed", 200f, Float.class);

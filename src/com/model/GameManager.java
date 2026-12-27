@@ -23,7 +23,6 @@ public class GameManager {
 
     private final List<LevelConfig> levels;
     private int currentLevelIndex = 0;
-    private String currentBackground = "background.jpg";
     private GameState currentState = GameState.PLAYING;
     private final LevelStats levelStats = new LevelStats();
 
@@ -40,7 +39,6 @@ public class GameManager {
         levelStats.resetForLevel(currentConfig.id, levels.size());
         this.enemies.clear();
         this.enemies.addAll(LevelLoader.load(currentConfig.mapFile));
-        this.currentBackground = LevelLoader.loadBackground(currentConfig.mapFile);
         this.tirs.clear();
         this.bossTirs.clear();
         this.bonuses.clear();
@@ -179,7 +177,6 @@ public class GameManager {
         return "Fin de la mission";
     }
 
-    public String getCurrentBackground() { return currentBackground; }
     public GameState getCurrentState() { return currentState; }
     public LevelStats getLevelStats() { return levelStats; }
     public ArrayList<Tir> getBossTirs() { return bossTirs; }

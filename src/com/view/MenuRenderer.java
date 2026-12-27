@@ -2,7 +2,6 @@ package com.view;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Random;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
@@ -19,8 +18,9 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.model.loader.GameData;
 
-/** Menu de la version précédente, indépendant de la logique du jeu. */
+/** Menu avec le thème choisi dans Tiled et une animation toujours active. */
 final class MenuRenderer {
     private static final float W = 960f;
     private static final float H = 600f;
@@ -34,23 +34,18 @@ final class MenuRenderer {
     private final Map<Integer, BitmapFont> fonts = new HashMap<>();
     private final GlyphLayout layout = new GlyphLayout();
     private final Rectangle button = new Rectangle(W / 2 - 110, 144, 220, 56);
-    private final float[][] stars = new float[120][3];
-    private final Color bottom = new Color(0x22123eff);
-    private final Color top = new Color(0x080a20ff);
+    private final ScrollingBackground imageBackground;
 
     private int screenWidth = -1;
     private int screenHeight = -1;
     private float ratio = 1;
-    private float time;
 
-    MenuRenderer() {
-        // Mêmes positions initiales que dans Sprites.java de l'ancien projet.
-        Random random = new Random(1);
-        for (float[] star : stars) {
-            star[0] = random.nextInt((int) W);
-            star[1] = random.nextInt((int) H);
-            star[2] = 1 + random.nextInt(3);
-        }
+    MenuRenderer(String theme) {
+        imageBackground = new ScrollingBackground(
+            Gdx.files.internal(
+                GameData.backgroundImagePath(theme)
+            )
+        );
     }
 
     void render() {
@@ -68,17 +63,23 @@ final class MenuRenderer {
                 ratio = newRatio;
             }
         }
-        time += Math.min(Gdx.graphics.getDeltaTime(), 1 / 30f);
 
         ScreenUtils.clear(0, 0, 0, 1);
         viewport.apply();
         shapes.setProjectionMatrix(camera.combined);
         batch.setProjectionMatrix(camera.combined);
 
+        // Toujours utiliser le temps réel, indépendamment de animated.
+        float dt = Gdx.graphics.getDeltaTime();
+
+        batch.begin();
+        imageBackground.render(batch, dt);
+        batch.end();
+
         Gdx.gl.glEnable(GL20.GL_BLEND);
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         shapes.begin(ShapeRenderer.ShapeType.Filled);
-        drawBackground();
+        
         shapes.setColor(0, 0.67f, 0.86f, 1);
         roundRect(button.x, button.y, button.width, button.height, 28);
         shapes.end();
@@ -94,21 +95,6 @@ final class MenuRenderer {
 
         // Ne pas modifier le viewport utilisé par le rendu actuel des niveaux.
         HdpiUtils.glViewport(0, 0, width, height);
-    }
-
-    private void drawBackground() {
-        shapes.rect(0, 0, W, H, bottom, bottom, top, top);
-        shapes.setColor(0.2f, 0.22f, 0.45f, 1);
-        shapes.circle(765, 125, 85, 48);
-        shapes.setColor(0.25f, 0.31f, 0.58f, 1);
-        shapes.circle(750, 140, 62, 48);
-
-        for (float[] star : stars) {
-            float x = (star[0] - 25 * star[2] * time) % W;
-            if (x < 0) x += W;
-            shapes.setColor(1, 1, 1, 0.25f * star[2]);
-            shapes.circle(x, star[1], star[2] * 0.6f + 0.4f, 8);
-        }
     }
 
     private void roundRect(float x, float y, float w, float h, float radius) {
@@ -149,6 +135,7 @@ final class MenuRenderer {
     }
 
     void dispose() {
+        if (imageBackground != null) imageBackground.dispose();
         clearFonts();
         generator.dispose();
         shapes.dispose();

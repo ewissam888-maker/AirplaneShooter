@@ -21,12 +21,12 @@ public class GameController extends ApplicationAdapter {
     @Override
     public void create() {
         data = new GameData(Gdx.files.internal("assets/config.json"));
-        renderer = new GameRenderer();
+        renderer = new GameRenderer(data);
     }
 
     private void newGame() {
         GM = new GameManager(data);
-        renderer.setBackground(GM.getCurrentBackground());
+        renderer.resetBackground();
     }
 
     @Override
@@ -61,7 +61,6 @@ public class GameController extends ApplicationAdapter {
             }
 
             GM.update(Gdx.graphics.getDeltaTime());
-            renderer.setBackground(GM.getCurrentBackground());
 
         } else if (state == GameState.LEVEL_TRANSITION) {
             boolean confirm = !GM.getCurrentLevelConfig().requireKeyPress
@@ -72,7 +71,6 @@ public class GameController extends ApplicationAdapter {
                     appState = AppState.MENU;
                     return;
                 }
-                renderer.setBackground(GM.getCurrentBackground());
             }
 
         } else if (state == GameState.GAME_OVER) {

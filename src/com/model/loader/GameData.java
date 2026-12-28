@@ -3,8 +3,6 @@ package com.model.loader;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
-import java.text.Normalizer;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.maps.tiled.TiledMap;
@@ -24,10 +22,13 @@ public class GameData {
         public final String gameOverTitle;
         public final boolean requireKeyPress;
         public final List<String> displayedStats;
+        public final String theme;
+        public final boolean animated;
 
         public LevelConfig(int id, String name, String mapFile, String transitionTitle,
                            String gameOverTitle,
-                           boolean requireKeyPress, List<String> displayedStats) {
+                           boolean requireKeyPress, List<String> displayedStats,
+                           String theme, boolean animated) {
             this.id = id;
             this.name = name;
             this.mapFile = mapFile;
@@ -35,6 +36,8 @@ public class GameData {
             this.gameOverTitle = gameOverTitle;
             this.requireKeyPress = requireKeyPress;
             this.displayedStats = displayedStats;
+            this.theme = theme;
+            this.animated = animated;
         }
     }
 
@@ -49,41 +52,16 @@ public class GameData {
         playerHp = root.getInt("PlayerHp", 100);
         playerSpeed = root.getInt("PlayerSpeed", 360);
 
-        // Les réglages du décor s'appliquent à tous les niveaux de la partie.
-        String selectedTheme = "space";
-        boolean selectedAnimation = true;
+        // GameSettings.tmx : décor du menu, et valeurs par défaut des niveaux.
+        Background menu = new Background("space.png", true);
         String settingsPath = "assets/maps/GameSettings.tmx";
         if (Gdx.files.internal(settingsPath).exists()) {
-            TiledMap settings = new TmxMapLoader().load(settingsPath);
-            try {
-                Object themeValue = settings.getProperties().get("theme");
-                if (themeValue instanceof String) {
-                    selectedTheme = normalizeTheme((String) themeValue);
-                }
-                Object animationValue = settings.getProperties().get("animated");
-                if (animationValue instanceof Boolean) {
-                    selectedAnimation = (Boolean) animationValue;
-                } else if (animationValue != null) {
-                    System.err.println("GameSettings.tmx : animated doit être un Bool.");
-                }
-            } finally {
-                settings.dispose();
-            }
+            menu = readBackground(settingsPath, menu);
         } else {
             System.err.println("GameSettings.tmx absent : espace animé par défaut.");
         }
-
-        // L'espace utilise le décor procédural existant. Les autres thèmes
-        // sont des images, chargées par leur nom (sans ajouter de code Java).
-        if (!selectedTheme.matches("[a-z0-9_-]+")
-                || !Gdx.files.internal(
-                    backgroundImagePath(selectedTheme)).exists()) {
-            System.err.println("Thème inconnu : " + selectedTheme + " ; espace utilisé.");
-            selectedTheme = "space";
-        }
-
-        theme = selectedTheme;
-        animated = selectedAnimation;
+        theme = menu.theme;
+        animated = menu.animated;
 
         for (JsonValue lvl : root.get("levels")) {
             List<String> stats = new ArrayList<>();
@@ -99,6 +77,9 @@ public class GameData {
             int id = lvl.getInt("id", levels.size() + 1);
             String defaultName = "Niveau " + id;
 
+            // Chaque niveau peut définir son décor dans son fichier Tiled.
+            Background background = readBackground(lvl.getString("mapFile"), menu);
+
             levels.add(new LevelConfig(
                 id,
                 lvl.getString("name", defaultName),
@@ -106,20 +87,54 @@ public class GameData {
                 lvl.getString("transitionTitle", defaultName + " terminé"),
                 lvl.getString("gameOverTitle", "Défaite - " + defaultName + " échoué"),
                 lvl.getBoolean("requireKeyPress", true),
-                stats
+                stats,
+                background.theme,
+                background.animated
             ));
         }
     }
 
-    private static String normalizeTheme(String value) {
-        String name = Normalizer.normalize(value.trim().toLowerCase(Locale.ROOT),
-                Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
-        if (name.equals("espace")) return "space";
-        if (name.equals("volcano")) return "volcan";
-        return name;
+    private static class Background {
+        final String theme;
+        final boolean animated;
+
+        Background(String theme, boolean animated) {
+            this.theme = theme;
+            this.animated = animated;
+        }
     }
 
+    /** Lit les propriétés de carte "theme" et "animated" d'un fichier Tiled. */
+    private static Background readBackground(String mapPath, Background fallback) {
+        String theme = fallback.theme;
+        boolean animated = fallback.animated;
+
+        TiledMap map = new TmxMapLoader().load(mapPath);
+        try {
+            Object themeValue = map.getProperties().get("theme");
+            if (themeValue instanceof String) {
+                FileHandle image = Gdx.files.internal(backgroundImagePath((String) themeValue));
+                if (image.exists() && !image.isDirectory()) {
+                    theme = (String) themeValue;
+                } else {
+                    System.err.println(mapPath + " : thème inconnu " + themeValue
+                            + " ; " + theme + " utilisé.");
+                }
+            }
+            Object animationValue = map.getProperties().get("animated");
+            if (animationValue instanceof Boolean) {
+                animated = (Boolean) animationValue;
+            } else if (animationValue != null) {
+                System.err.println(mapPath + " : animated doit être un Bool.");
+            }
+        } finally {
+            map.dispose();
+        }
+        return new Background(theme, animated);
+    }
+
+    /** Chemin d'une image de décor ; "theme" est le nom du fichier avec son extension. */
     public static String backgroundImagePath(String theme) {
-        return "assets/images/backgrounds/" + theme + ".png";
+        return "assets/images/backgrounds/" + theme;
     }
 }

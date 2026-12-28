@@ -2,11 +2,11 @@
 <map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="1" height="1" tilewidth="32" tileheight="32" infinite="0" nextlayerid="2" nextobjectid="1">
  <properties>
   <property name="animated" type="bool" value="true"/>
-  <property name="theme" value="volcan"/>
+  <property name="theme" value="images.jpg"/>
  </properties>
  <layer id="1" name="Tile Layer 1" width="1" height="1">
   <data encoding="csv">
-0
+  0
 </data>
  </layer>
 </map>

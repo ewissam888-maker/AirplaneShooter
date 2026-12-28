@@ -50,16 +50,14 @@ public class GameRenderer {
     private final Map<String, Texture> textures = new HashMap<>();
 
     private final MenuRenderer menu;
-    private final boolean backgroundAnimated;
-    private final ScrollingBackground imageBackground;
+    // Une image chargée une seule fois par thème, réutilisée entre les niveaux.
+    private final Map<String, ScrollingBackground> backgrounds = new HashMap<>();
+    private LevelConfig shownLevel;
     private GameManager shownGame;
     private float shownHp;
 
     public GameRenderer(GameData data) {
         menu = new MenuRenderer(data.theme);
-        backgroundAnimated = data.animated;
-        imageBackground = new ScrollingBackground(
-                Gdx.files.internal(GameData.backgroundImagePath(data.theme)));
 
         // Même police que le menu et le bandeau de l'ancien projet.
         FreeTypeFontGenerator generator =
@@ -77,7 +75,7 @@ public class GameRenderer {
     }
 
     public void resetBackground() {
-        imageBackground.reset();
+        shownLevel = null;
     }
 
     public void render(GameManager gameManager) {
@@ -91,14 +89,22 @@ public class GameRenderer {
 
         ScreenUtils.clear(0, 0, 0.2f, 1);
 
+        LevelConfig level = gameManager.getCurrentLevelConfig();
+        ScrollingBackground background = backgrounds.computeIfAbsent(
+                level.theme,
+                theme -> new ScrollingBackground(
+                        Gdx.files.internal(GameData.backgroundImagePath(theme))));
+        if (level != shownLevel) {
+            shownLevel = level;
+            background.reset();
+        }
+
         // Un dt nul rend le même décor entièrement fixe.
-        float backgroundDt = backgroundAnimated
-                ? Gdx.graphics.getDeltaTime()
-                : 0f;
+        float backgroundDt = level.animated ? Gdx.graphics.getDeltaTime() : 0f;
 
         batch.begin();
 
-        imageBackground.render(batch, backgroundDt);
+        background.render(batch, backgroundDt);
 
         draw("player.png", gameManager.getPlayer().getHitbox());
 
@@ -340,7 +346,7 @@ public class GameRenderer {
 
     public void dispose() {
         menu.dispose();
-        imageBackground.dispose();
+        backgrounds.values().forEach(ScrollingBackground::dispose);
 
         shapes.dispose();
         batch.dispose();

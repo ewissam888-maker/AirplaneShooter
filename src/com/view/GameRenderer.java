@@ -105,8 +105,6 @@ public class GameRenderer {
 
         batch.begin();
 
-        imageBackground.render(batch, backgroundDt);
-
         if (imageBackground != null) {
             imageBackground.render(batch, backgroundDt);
         }
@@ -231,19 +229,19 @@ public class GameRenderer {
 
         batch.begin();
 
-        font.getData().setScale(2f);
+        hudTitleFont.getData().setScale(1.4f);
         if (isGameOver) {
-            font.setColor(Color.SALMON);
-            font.draw(batch, config.gameOverTitle, 0, y, width, Align.center, false);
+            hudTitleFont.setColor(Color.SALMON);
+            hudTitleFont.draw(batch, config.gameOverTitle, 0, y, width, Align.center, false);
         } else {
-            font.setColor(Color.WHITE);
-            font.draw(batch, config.transitionTitle, 0, y, width, Align.center, false);
+            hudTitleFont.setColor(Color.WHITE);
+            hudTitleFont.draw(batch, config.transitionTitle, 0, y, width, Align.center, false);
         }
-        y -= spacing * 1.3f;
+        y -= spacing * 1.4f;
 
-        font.setColor(Color.WHITE);
-        font.getData().setScale(1.3f);
-        font.draw(
+        hudLabelFont.setColor(Color.WHITE);
+        hudLabelFont.getData().setScale(1.2f);
+        hudLabelFont.draw(
                 batch,
                 "Progression : Niveau " + stats.getCurrentLevelNumber() + " / " + stats.getTotalLevels(),
                 0,
@@ -257,7 +255,7 @@ public class GameRenderer {
         for (String key : config.displayedStats) {
             String line = formatStatLine(key, stats, config);
             if (line != null) {
-                font.draw(batch, line, 0, y, width, Align.center, false);
+                hudLabelFont.draw(batch, line, 0, y, width, Align.center, false);
                 y -= spacing;
             }
         }
@@ -266,22 +264,23 @@ public class GameRenderer {
 
         if (!isGameOver) {
             if (GM.hasNextLevel()) {
-                font.setColor(Color.CYAN);
-                font.draw(batch, "Niveau suivant : " + GM.getNextLevelName(), 0, y, width, Align.center, false);
+                hudLabelFont.setColor(Color.CYAN);
+                hudLabelFont.draw(batch, "Niveau suivant : " + GM.getNextLevelName(), 0, y, width, Align.center, false);
             } else {
-                font.setColor(Color.GOLD);
-                font.draw(batch, "Tous les niveaux sont terminés !", 0, y, width, Align.center, false);
+                hudLabelFont.setColor(Color.GOLD);
+                hudLabelFont.draw(batch, "Tous les niveaux sont terminés !", 0, y, width, Align.center, false);
             }
             y -= spacing * 1.5f;
         }
 
-        font.setColor(Color.LIGHT_GRAY);
+        hudLabelFont.setColor(Color.LIGHT_GRAY);
         String prompt = (!isGameOver && GM.hasNextLevel())
                 ? "Appuyez sur ENTRÉE pour continuer..."
                 : "Appuyez sur ENTRÉE pour revenir au menu...";
-        font.draw(batch, prompt, 0, y, width, Align.center, false);
+        hudLabelFont.draw(batch, prompt, 0, y, width, Align.center, false);
 
-        font.getData().setScale(1f);
+        hudTitleFont.getData().setScale(1f);
+        hudLabelFont.getData().setScale(1f);
         batch.end();
     }
 

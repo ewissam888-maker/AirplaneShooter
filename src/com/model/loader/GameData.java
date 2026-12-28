@@ -1,6 +1,7 @@
 package com.model.loader;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.text.Normalizer;
@@ -97,14 +98,19 @@ public class GameData {
                 for (String s : statsArray.asStringArray()) {
                     stats.add(s);
                 }
+            } else {
+                stats.addAll(Arrays.asList("hpLost", "enemiesMissed", "enemiesDestroyed"));
             }
 
+            int id = lvl.getInt("id", levels.size() + 1);
+            String defaultName = "Niveau " + id;
+
             levels.add(new LevelConfig(
-                lvl.getInt("id"),
-                lvl.getString("name"),
+                id,
+                lvl.getString("name", defaultName),
                 lvl.getString("mapFile"),
-                lvl.getString("transitionTitle", "Niveau terminé"),
-                lvl.getString("gameOverTitle", "Défaite !"),
+                lvl.getString("transitionTitle", defaultName + " terminé"),
+                lvl.getString("gameOverTitle", "Défaite - " + defaultName + " échoué"),
                 lvl.getInt("maxEnemiesMissed", maxEnemiesMissed),
                 lvl.getBoolean("requireKeyPress", true),
                 stats

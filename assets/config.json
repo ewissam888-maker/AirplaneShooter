@@ -5,7 +5,7 @@
   "levels": [
     {
       "id": 1,
-      "name": "Niveau 1 - NomNiv1",
+      "name": "Niveau 1",
       "mapFile": "assets/maps/Level1.tmx",
       "transitionTitle": "Niveau 1 terminé",
       "gameOverTitle": "Défaite - Niveau 1 échoué",
@@ -14,10 +14,19 @@
     },
     {
       "id": 2,
-      "name": "Niveau 2 - NomNiv2",
+      "name": "Niveau 2",
       "mapFile": "assets/maps/Level2.tmx",
       "transitionTitle": "Niveau 2 terminé",
       "gameOverTitle": "Défaite - Niveau 2 échoué",
+      "requireKeyPress": true,
+      "displayedStats": ["hpLost", "enemiesMissed", "enemiesDestroyed"]
+    },
+    {
+      "id": 3,
+      "name": "Niveau 3",
+      "mapFile": "assets/maps/Level3.tmx",
+      "transitionTitle": "Niveau 3 terminé",
+      "gameOverTitle": "Défaite - Niveau 3 échoué",
       "requireKeyPress": true,
       "displayedStats": ["hpLost", "enemiesMissed", "enemiesDestroyed"]
     }

@@ -1,7 +1,6 @@
 {
   "PlayerHp": 100,
   "PlayerSpeed": 360,
-  "maxEnemiesMissed": 3,
   "levels": [
     {
       "id": 1,
@@ -10,7 +9,7 @@
       "transitionTitle": "Niveau 1 terminé",
       "gameOverTitle": "Défaite - Niveau 1 échoué",
       "requireKeyPress": true,
-      "displayedStats": ["hpLost", "enemiesMissed", "enemiesDestroyed"]
+      "displayedStats": ["score", "hpLost", "enemiesMissed", "enemiesDestroyed"]
     },
     {
       "id": 2,
@@ -19,7 +18,7 @@
       "transitionTitle": "Niveau 2 terminé",
       "gameOverTitle": "Défaite - Niveau 2 échoué",
       "requireKeyPress": true,
-      "displayedStats": ["hpLost", "enemiesMissed", "enemiesDestroyed"]
+      "displayedStats": ["score", "hpLost", "enemiesMissed", "enemiesDestroyed"]
     },
     {
       "id": 3,
@@ -28,7 +27,7 @@
       "transitionTitle": "Niveau 3 terminé",
       "gameOverTitle": "Défaite - Niveau 3 échoué",
       "requireKeyPress": true,
-      "displayedStats": ["hpLost", "enemiesMissed", "enemiesDestroyed"]
+      "displayedStats": ["score", "hpLost", "enemiesMissed", "enemiesDestroyed"]
     }
   ]
 }

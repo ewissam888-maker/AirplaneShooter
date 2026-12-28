@@ -1,9 +1,7 @@
 package com.main;
 
-import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
-import com.badlogic.gdx.utils.ScreenUtils;
 import com.controller.GameController;
 
 

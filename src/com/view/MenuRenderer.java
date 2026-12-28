@@ -48,7 +48,7 @@ final class MenuRenderer {
         );
     }
 
-    void render() {
+    void render(int record) {
         int width = Gdx.graphics.getWidth();
         int height = Gdx.graphics.getHeight();
         if (width <= 0 || height <= 0) return;
@@ -88,8 +88,7 @@ final class MenuRenderer {
         center("AIRPLANE SHOOTER", 450, 4.2f, Color.CYAN);
         center("Détruis les ennemis avant qu'ils ne t'atteignent !", 370, 1.3f, Color.WHITE);
         center("Flèches : se déplacer     ESPACE : tirer", 300, 1.3f, Color.WHITE);
-        // Le système de record de l'ancien jeu sera repris dans une étape dédiée.
-        center("Record : -", 260, 1.3f, Color.GOLD);
+        center("Record : " + record, 260, 1.3f, Color.GOLD);
         center("START", 182, 1.6f, Color.NAVY);
         batch.end();
 

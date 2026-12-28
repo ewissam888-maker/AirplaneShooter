@@ -10,26 +10,30 @@ import com.model.loader.LevelStats;
 import com.model.loader.GameData.LevelConfig;
 import com.model.objects.Bonus;
 import com.model.objects.Enemy;
+import com.model.objects.Explosion;
 import com.model.objects.Player;
 import com.model.objects.Tir;
 
 public class GameManager {
 
+    private static final int MAX_TIRS = 5;
+
     private final Player player;
     private final ArrayList<Tir> tirs = new ArrayList<>();
     private final ArrayList<Enemy> enemies = new ArrayList<>();
-    private final ArrayList<Tir> bossTirs = new ArrayList<>();
+    private final ArrayList<Tir> enemyTirs = new ArrayList<>();
     private final ArrayList<Bonus> bonuses = new ArrayList<>();
+    private final ArrayList<Explosion> explosions = new ArrayList<>();
 
     private final List<LevelConfig> levels;
     private int currentLevelIndex = 0;
     private GameState currentState = GameState.PLAYING;
     private final LevelStats levelStats = new LevelStats();
+    private int score = 0;
 
     public GameManager(GameData data) {
         this.levels = data.levels;
         this.player = new Player(60, 280, data.playerSpeed, data.playerHp);
-        System.out.println("Vitesse joueur : " + data.playerSpeed);
         startLevel(0);
     }
 
@@ -40,7 +44,8 @@ public class GameManager {
         this.enemies.clear();
         this.enemies.addAll(LevelLoader.load(currentConfig.mapFile));
         this.tirs.clear();
-        this.bossTirs.clear();
+        this.enemyTirs.clear();
+        this.explosions.clear();
         this.bonuses.clear();
         this.bonuses.addAll(LevelLoader.loadBonuses(currentConfig.mapFile));
         this.player.clearBonuses();
@@ -49,7 +54,7 @@ public class GameManager {
 
     /** Tire un projectile, ou deux côte à côte avec le bonus. */
     public void shoot() {
-        int maxTirs = player.hasDoubleShot() ? 6 : 3;
+        int maxTirs = player.hasDoubleShot() ? MAX_TIRS * 2 : MAX_TIRS;
         if (currentState != GameState.PLAYING || isGameOver() || tirs.size() >= maxTirs) return;
         Rectangle p = player.getHitbox();
         float x = p.x + p.width;
@@ -77,32 +82,35 @@ public class GameManager {
         }
         for (Enemy e : enemies) {
             e.update(dt);
-            if (e.readyToShoot(dt)) bossShoot(e);
+            if (e.readyToShoot(dt)) enemyTirs.addAll(e.createTirs());
         }
-        for (Tir t : bossTirs) t.update(dt);
-        bossTirs.removeIf(t -> bossTirHitsPlayer(t) || t.isOffScreen());
+        for (Tir t : enemyTirs) t.update(dt);
+        enemyTirs.removeIf(t -> enemyTirHitsPlayer(t) || t.isOffScreen());
 
         enemies.removeIf(e -> {
             if (hitsEnemy(e)) {
                 levelStats.recordEnemyDestroyed();
+                score += e.getPoints();
+                explosions.add(new Explosion(e));
                 return true;
             }
             return false;
         });
         enemies.removeIf(e -> hitsPlayer(e));
-        enemies.removeIf(e -> {
+        for (Enemy e : enemies) {
             if (e.isOffScreen()) {
                 levelStats.recordEnemyMissed();
-                return true;
+                e.comeBack();
             }
-            return false;
-        });
+        }
         tirs.removeIf(t -> t.isOffScreen());
+        for (Explosion x : explosions) x.update(dt);
+        explosions.removeIf(x -> x.isFinished());
+        if (enemies.isEmpty()) enemyTirs.clear();
 
-        LevelConfig currentConfig = getCurrentLevelConfig();
-        if (isGameOver() || levelStats.getEnemiesMissed() >= currentConfig.maxEnemiesMissed) {
+        if (isGameOver()) {
             currentState = GameState.GAME_OVER;
-        } else if (enemies.isEmpty()) {
+        } else if (enemies.isEmpty() && explosions.isEmpty()) {
             currentState = GameState.LEVEL_TRANSITION;
         }
     }
@@ -119,12 +127,7 @@ public class GameManager {
         });
     }
 
-    private void bossShoot(Enemy boss) {
-        Rectangle b = boss.getHitbox();
-        bossTirs.add(new Tir(b.x, b.y + b.height / 2, -400, 20));
-    }
-
-    private boolean bossTirHitsPlayer(Tir t) {
+    private boolean enemyTirHitsPlayer(Tir t) {
         if (!player.getHitbox().overlaps(t.getHitbox())) return false;
         int hpBefore = player.getHp();
         player.takeDamage(t.getDamage());
@@ -155,9 +158,10 @@ public class GameManager {
     private boolean hitsPlayer(Enemy e) {
         if (player.getHitbox().overlaps(e.getHitbox())) {
             int hpBefore = player.getHp();
-            player.takeDamage(e.getIsBoss() ? 40 : 20);
+            player.takeDamage(e.getContactDamage());
             levelStats.recordHpLost(hpBefore - player.getHp());
-            return !e.getIsBoss();
+            if (e.diesOnContact()) explosions.add(new Explosion(e));
+            return e.diesOnContact();
         }
         return false;
     }
@@ -179,7 +183,9 @@ public class GameManager {
 
     public GameState getCurrentState() { return currentState; }
     public LevelStats getLevelStats() { return levelStats; }
-    public ArrayList<Tir> getBossTirs() { return bossTirs; }
+    public int getScore() { return score; }
+    public ArrayList<Explosion> getExplosions() { return explosions; }
+    public ArrayList<Tir> getEnemyTirs() { return enemyTirs; }
     public Player getPlayer() { return player; }
     public ArrayList<Bonus> getBonuses() { return bonuses; }
     public ArrayList<Tir> getTirs() { return tirs; }

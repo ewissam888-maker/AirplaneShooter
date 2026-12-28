@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
@@ -21,6 +22,7 @@ import com.model.loader.GameData;
 import com.model.loader.GameData.LevelConfig;
 import com.model.objects.Bonus;
 import com.model.objects.Enemy;
+import com.model.objects.Explosion;
 import com.model.objects.Tir;
 import com.model.GameManager;
 import com.model.GameState;
@@ -41,7 +43,6 @@ public class GameRenderer {
 
     private final ShapeRenderer shapes = new ShapeRenderer();
     private final SpriteBatch batch = new SpriteBatch();
-    private final BitmapFont font = new BitmapFont();
     private final BitmapFont hudTitleFont;
     private final BitmapFont hudLabelFont;
     private final GlyphLayout hudLayout = new GlyphLayout();
@@ -57,16 +58,8 @@ public class GameRenderer {
     public GameRenderer(GameData data) {
         menu = new MenuRenderer(data.theme);
         backgroundAnimated = data.animated;
-        if ("space".equals(data.theme)) {
-        	imageBackground = new ScrollingBackground(
-        		    Gdx.files.internal(
-        		        GameData.backgroundImagePath(data.theme)
-        		    )
-        		);
-        } else {
-            imageBackground = new ScrollingBackground(
-                    Gdx.files.internal(GameData.backgroundImagePath(data.theme)));
-        }
+        imageBackground = new ScrollingBackground(
+                Gdx.files.internal(GameData.backgroundImagePath(data.theme)));
 
         // Même police que le menu et le bandeau de l'ancien projet.
         FreeTypeFontGenerator generator =
@@ -87,12 +80,12 @@ public class GameRenderer {
         imageBackground.reset();
     }
 
-    public void render(GameManager GM) {
+    public void render(GameManager gameManager) {
 
-        if (GM.getCurrentState() == GameState.LEVEL_TRANSITION
-                || GM.getCurrentState() == GameState.VICTORY
-                || GM.getCurrentState() == GameState.GAME_OVER) {
-            renderTransition(GM);
+        if (gameManager.getCurrentState() == GameState.LEVEL_TRANSITION
+                || gameManager.getCurrentState() == GameState.VICTORY
+                || gameManager.getCurrentState() == GameState.GAME_OVER) {
+            renderTransition(gameManager);
             return;
         }
 
@@ -105,17 +98,15 @@ public class GameRenderer {
 
         batch.begin();
 
-        if (imageBackground != null) {
-            imageBackground.render(batch, backgroundDt);
-        }
+        imageBackground.render(batch, backgroundDt);
 
-        draw("player.png", GM.getPlayer().getHitbox());
+        draw("player.png", gameManager.getPlayer().getHitbox());
 
-        for (Bonus b : GM.getBonuses()) {
+        for (Bonus b : gameManager.getBonuses()) {
             draw(b.getSkin(), b.getHitbox());
         }
 
-        for (Enemy e : GM.getEnemies()) {
+        for (Enemy e : gameManager.getEnemies()) {
             draw(e.getSkin(), e.getHitbox());
         }
 
@@ -125,15 +116,23 @@ public class GameRenderer {
 
         shapes.setColor(Color.YELLOW);
 
-        for (Tir t : GM.getTirs()) {
+        for (Tir t : gameManager.getTirs()) {
             Rectangle r = t.getHitbox();
             shapes.rect(r.x, r.y, r.width, r.height);
         }
 
         shapes.setColor(Color.RED);
-        for (Tir t : GM.getBossTirs()) {
+        for (Tir t : gameManager.getEnemyTirs()) {
             Rectangle r = t.getHitbox();
             shapes.rect(r.x, r.y, r.width, r.height);
+        }
+
+        for (Enemy e : gameManager.getEnemies()) {
+            if (e.hasHealthBar()) drawEnemyHealth(e);
+        }
+
+        for (Explosion x : gameManager.getExplosions()) {
+            drawExplosion(x);
         }
 
         shapes.end();
@@ -144,22 +143,39 @@ public class GameRenderer {
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         shapes.setColor(0, 0, 0, 0.5f);
         shapes.rect(0, HUD_Y, HUD_WIDTH, 50);
-        drawHealthBar(GM);
+        drawHealthBar(gameManager);
         shapes.end();
 
         batch.begin();
-        drawHudTexts(GM);
+        drawHudTexts(gameManager);
         batch.end();
     }
 
 
 
-    private void drawHealthBar(GameManager GM) {
-        int hp = GM.getPlayer().getHp();
-        int maxHp = GM.getPlayer().getMaxHp();
+    private void drawEnemyHealth(Enemy enemy) {
+        shapes.setColor(HP_TRACK);
+        shapes.rect(280, 532, 400, 10);
+        shapes.setColor(HP_RED);
+        shapes.rect(280, 532, 400f * enemy.getHp() / enemy.getMaxHp(), 10);
+    }
 
-        if (GM != shownGame) {
-            shownGame = GM;
+    private void drawExplosion(Explosion explosion) {
+        Rectangle r = explosion.getHitbox();
+        float x = r.x + r.width / 2;
+        float y = r.y + r.height / 2;
+        shapes.setColor(Color.ORANGE);
+        shapes.circle(x, y, explosion.getRadius());
+        shapes.setColor(Color.YELLOW);
+        shapes.circle(x, y, explosion.getRadius() / 2);
+    }
+
+    private void drawHealthBar(GameManager gameManager) {
+        int hp = gameManager.getPlayer().getHp();
+        int maxHp = gameManager.getPlayer().getMaxHp();
+
+        if (gameManager != shownGame) {
+            shownGame = gameManager;
             shownHp = hp;
         }
         shownHp = Math.max(hp, shownHp - 40 * Gdx.graphics.getDeltaTime());
@@ -179,25 +195,26 @@ public class GameRenderer {
         }
     }
 
-    private void drawHudTexts(GameManager GM) {
-        if (GM.getPlayer().getDamageMultiplier() > 1) {
+    private void drawHudTexts(GameManager gameManager) {
+        if (gameManager.getPlayer().getDamageMultiplier() > 1) {
             hudLabelFont.setColor(Color.ORANGE);
-            int seconds = (int) Math.ceil(GM.getPlayer().getDoubleDamageTime());
+            int seconds = (int) Math.ceil(gameManager.getPlayer().getDoubleDamageTime());
             hudLabelFont.draw(batch, "DÉGÂTS x2  " + seconds + " s", 20, 520);
         }
 
         // temps restant du double tir, sous le bandeau
-        if (GM.getPlayer().hasDoubleShot()) {
+        if (gameManager.getPlayer().hasDoubleShot()) {
             hudLabelFont.setColor(Color.YELLOW);
-            int seconds = (int) Math.ceil(GM.getPlayer().getDoubleShotTime());
+            int seconds = (int) Math.ceil(gameManager.getPlayer().getDoubleShotTime());
             hudLabelFont.draw(batch, "TIR x2  " + seconds + " s", 20, 540);
         }
 
         hudLabelFont.setColor(Color.WHITE);
-        hudLabelFont.draw(batch, "ENNEMIS DÉTRUITS  " + GM.getLevelStats().getEnemiesDestroyed(), 20, 582);
+        hudLabelFont.draw(batch, "ENNEMIS DÉTRUITS  " + gameManager.getLevelStats().getEnemiesDestroyed(), 20, 571);
+        hudLabelFont.draw(batch, "SCORE  " + gameManager.getScore(), 20, 592);
 
         // Le nom dépend du niveau chargé via config.json, pas du renderer.
-        String levelName = GM.getCurrentLevelConfig().name;
+        String levelName = gameManager.getCurrentLevelConfig().name;
         hudTitleFont.setColor(Color.WHITE);
         hudTitleFont.getData().setScale(1f);
         hudLayout.setText(hudTitleFont, levelName);
@@ -207,13 +224,13 @@ public class GameRenderer {
         hudTitleFont.draw(batch, levelName, 260, 582, 440, Align.center, false);
         hudTitleFont.getData().setScale(1f);
 
-        String hpText = "VIE  " + GM.getPlayer().getHp() + " / " + GM.getPlayer().getMaxHp();
+        String hpText = "VIE  " + gameManager.getPlayer().getHp() + " / " + gameManager.getPlayer().getMaxHp();
         hudLabelFont.draw(batch, hpText, HP_X, 590, HP_WIDTH, Align.center, false);
     }
 
-    private void renderTransition(GameManager GM) {
+    private void renderTransition(GameManager gameManager) {
 
-        boolean isGameOver = GM.getCurrentState() == GameState.GAME_OVER;
+        boolean isGameOver = gameManager.getCurrentState() == GameState.GAME_OVER;
 
         if (isGameOver) {
             ScreenUtils.clear(0.2f, 0.05f, 0.05f, 1);
@@ -221,9 +238,9 @@ public class GameRenderer {
             ScreenUtils.clear(0, 0, 0.15f, 1);
         }
 
-        LevelConfig config = GM.getCurrentLevelConfig();
-        LevelStats stats = GM.getLevelStats();
-        float width = Gdx.graphics.getWidth();
+        LevelConfig config = gameManager.getCurrentLevelConfig();
+        LevelStats stats = gameManager.getLevelStats();
+        float width = HUD_WIDTH;
         float y = 480f;
         float spacing = 38f;
 
@@ -253,7 +270,7 @@ public class GameRenderer {
         y -= spacing * 1.5f;
 
         for (String key : config.displayedStats) {
-            String line = formatStatLine(key, stats, config);
+            String line = formatStatLine(key, stats, gameManager.getScore());
             if (line != null) {
                 hudLabelFont.draw(batch, line, 0, y, width, Align.center, false);
                 y -= spacing;
@@ -263,9 +280,9 @@ public class GameRenderer {
         y -= spacing * 0.6f;
 
         if (!isGameOver) {
-            if (GM.hasNextLevel()) {
+            if (gameManager.hasNextLevel()) {
                 hudLabelFont.setColor(Color.CYAN);
-                hudLabelFont.draw(batch, "Niveau suivant : " + GM.getNextLevelName(), 0, y, width, Align.center, false);
+                hudLabelFont.draw(batch, "Niveau suivant : " + gameManager.getNextLevelName(), 0, y, width, Align.center, false);
             } else {
                 hudLabelFont.setColor(Color.GOLD);
                 hudLabelFont.draw(batch, "Tous les niveaux sont terminés !", 0, y, width, Align.center, false);
@@ -274,9 +291,9 @@ public class GameRenderer {
         }
 
         hudLabelFont.setColor(Color.LIGHT_GRAY);
-        String prompt = (!isGameOver && GM.hasNextLevel())
-                ? "Appuyez sur ENTRÉE pour continuer..."
-                : "Appuyez sur ENTRÉE pour revenir au menu...";
+        String prompt = (!isGameOver && gameManager.hasNextLevel())
+                ? "ENTRÉE ou clic pour continuer..."
+                : "ENTRÉE ou clic pour revenir au menu...";
         hudLabelFont.draw(batch, prompt, 0, y, width, Align.center, false);
 
         hudTitleFont.getData().setScale(1f);
@@ -284,13 +301,15 @@ public class GameRenderer {
         batch.end();
     }
 
-    private String formatStatLine(String key, LevelStats stats, LevelConfig config) {
+    private String formatStatLine(String key, LevelStats stats, int score) {
         switch (key) {
             case "hpLost":
             case "livesLost":
                 return "Points de vie perdus : " + stats.getHpLost();
+            case "score":
+                return "Score : " + score;
             case "enemiesMissed":
-                return "Vaisseaux ennemis ratés : " + stats.getEnemiesMissed() + " / " + config.maxEnemiesMissed;
+                return "Vaisseaux ennemis échappés : " + stats.getEnemiesMissed();
             case "enemiesDestroyed":
                 return "Vaisseaux ennemis détruits : " + stats.getEnemiesDestroyed();
             default:
@@ -298,8 +317,8 @@ public class GameRenderer {
         }
     }
 
-    public void renderMenu() {
-        menu.render();
+    public void renderMenu(int record) {
+        menu.render(record);
     }
 
     public boolean isPlayButtonClicked() {
@@ -308,16 +327,13 @@ public class GameRenderer {
 
     private void draw(String skin, Rectangle r) {
 
-        if (skin == null || !Gdx.files.internal("assets/images/" + skin).exists()) {
-            return;
+        if (!textures.containsKey(skin)) {
+            FileHandle file = Gdx.files.internal("assets/images/" + skin);
+            textures.put(skin, file.exists() ? new Texture(file) : null);
         }
 
-        Texture texture = textures.computeIfAbsent(
-                skin,
-                name -> new Texture(
-                        Gdx.files.internal("assets/images/" + name)
-                )
-        );
+        Texture texture = textures.get(skin);
+        if (texture == null) return;
 
         batch.draw(texture, r.x, r.y, r.width, r.height);
     }
@@ -328,12 +344,11 @@ public class GameRenderer {
 
         shapes.dispose();
         batch.dispose();
-        font.dispose();
         hudTitleFont.dispose();
         hudLabelFont.dispose();
 
         for (Texture t : textures.values()) {
-            t.dispose();
+            if (t != null) t.dispose();
         }
     }
 }

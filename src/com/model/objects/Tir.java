@@ -7,11 +7,6 @@ public class Tir extends GameObject {
 	private final float speed; // Vitesse du joueur ou celle du boss
 	private int damage;
 
-	public Tir(float x, float y) // Tir du joueur : on appelle le constructeur à 4 args
-	{
-		this(x, y, SPEED, DAMAGE);
-	}
-
 	public Tir(float x, float y, float speed, int damage) // Tir du boss
 	{
 		super(x, y, 12, 4);

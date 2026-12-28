@@ -6,7 +6,7 @@ import java.util.Map;
 
 public class MovementFactory {
     private final Map<String, MovementStrategy> prototypes = new HashMap<>();
-    private final Map<String, MovementStrategy> Bossprototypes = new HashMap<>();
+    private final Map<String, MovementStrategy> bossPrototypes = new HashMap<>();
     // Ajout d'un dico pour stocker les mouvements pour les boss
     
 
@@ -14,19 +14,19 @@ public class MovementFactory {
         prototypes.put(name.toLowerCase(), prototype);
     }
     
-    public void Bossregister(String name, MovementStrategy prototype) {
-        Bossprototypes.put(name.toLowerCase(), prototype);
+    public void registerBoss(String name, MovementStrategy prototype) {
+        bossPrototypes.put(name.toLowerCase(), prototype);
     }
 
     public MovementStrategy build(String name, boolean isBoss) {
     	// Choisir dans quel dico on travaille
-    	MovementStrategy Actualprototype = isBoss ? Bossprototypes.get(name.toLowerCase()) : prototypes.get(name.toLowerCase());
+    	MovementStrategy prototype = isBoss ? bossPrototypes.get(name.toLowerCase()) : prototypes.get(name.toLowerCase());
     	
     	
     	
-        if (Actualprototype == null) {
+        if (prototype == null) {
             throw new IllegalArgumentException("Stratégie inconnue : " + name);
         }
-        return Actualprototype.copy();
+        return prototype.copy();
     }
 }

@@ -15,10 +15,12 @@ import com.model.bonuses.DoubleShotEffect;
 import com.model.bonuses.HealEffect;
 import com.model.movement.ChargeMovement;
 import com.model.movement.MovementFactory;
+import com.model.movement.MovementStrategy;
 import com.model.movement.SineMovement;
 import com.model.movement.StraightMovement;
 import com.model.movement.VerticalMovement;
 import com.model.objects.Bonus;
+import com.model.objects.Boss;
 import com.model.objects.Enemy;
 
 public class LevelLoader {
@@ -34,7 +36,7 @@ public class LevelLoader {
         FACTORY.register("straight", new StraightMovement());
         FACTORY.register("sine", new SineMovement());
         FACTORY.register("charge", new ChargeMovement());
-        FACTORY.Bossregister("vertically", new VerticalMovement());
+        FACTORY.registerBoss("vertically", new VerticalMovement());
     }
 
     /**
@@ -72,19 +74,27 @@ public class LevelLoader {
         ArrayList<Enemy> enemies = new ArrayList<>();
         for (MapObject o : map.getLayers().get("enemies").getObjects()) {
             Rectangle r = ((RectangleMapObject) o).getRectangle();
-            float speed = o.getProperties().get("speed", 200f, Float.class);
+            Float speedValue = readFloat(o, "speed");
+            float speed = speedValue != null ? speedValue : 200;
             String strategy = o.getProperties().get("Strategy", "straight", String.class);
             String skin = o.getProperties().get("Skin", "enemy.png", String.class);
             int hp = o.getProperties().get("hp", 10, Integer.class);
 
             // Verifier si l'ennemi est un boss 
             boolean isBoss = o.getProperties().get("boss", false, boolean.class);
-            String BossStrategy = o.getProperties().get("BossStrategy", "vertically", String.class);
+            boolean canShoot = o.getProperties().get("shoots", false, boolean.class);
+            String bossStrategy = o.getProperties().get("BossStrategy", "vertically", String.class);
 
 
-            String chosenStrategy = isBoss ? BossStrategy : strategy;
+            String chosenStrategy = isBoss ? bossStrategy : strategy;
 
-            enemies.add(new Enemy(r.x, r.y, speed, FACTORY.build(chosenStrategy, isBoss),skin, isBoss,hp));
+            MovementStrategy movement = FACTORY.build(chosenStrategy, isBoss);
+
+            if (isBoss) {
+                enemies.add(new Boss(r.x, r.y, r.width, r.height, speed, movement, skin, hp));
+            } else {
+                enemies.add(new Enemy(r.x, r.y, r.width, r.height, speed, movement, skin, canShoot, hp));
+            }
         }
 
         map.dispose();

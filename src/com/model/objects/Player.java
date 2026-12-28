@@ -3,7 +3,7 @@ package com.model.objects;
 import com.badlogic.gdx.math.MathUtils;
 
 public class Player extends GameObject {
-	private final int SPEED;
+	private final int speed;
 	private static final float INVINCIBLE_TIME = 1f;
 	private final int maxHp;
 	private int hp;
@@ -17,7 +17,7 @@ public class Player extends GameObject {
 	public Player(float x, float y, int playerSpeed, int maxHp)
 	{
 		super(x, y, WIDTH, HEIGHT);
-		this.SPEED = playerSpeed;
+		this.speed = playerSpeed;
 		this.maxHp = maxHp;
 		this.hp = maxHp;
 	}
@@ -68,8 +68,8 @@ public class Player extends GameObject {
 		invincible = Math.max(0, invincible - dt);
 		doubleShotTime = Math.max(0, doubleShotTime - dt);
 		doubleDamageTime = Math.max(0, doubleDamageTime - dt);
-		hitbox.x += directionX * SPEED * dt;
-		hitbox.y += directionY * SPEED * dt;
+		hitbox.x += directionX * speed * dt;
+		hitbox.y += directionY * speed * dt;
 		hitbox.x = MathUtils.clamp(hitbox.x, 0, 960 - hitbox.width);
 		hitbox.y = MathUtils.clamp(hitbox.y, 0, 550 - hitbox.height);    }
 

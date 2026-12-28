@@ -8,7 +8,7 @@ public class VerticalMovement implements MovementStrategy {
 	
     @Override
     public void move(Rectangle hitbox, float speed, float dt) {
-    	if (hitbox.x > 760) {               // d'abord, entrer dans l'écran
+    	if (hitbox.x + hitbox.width > 940) {               // d'abord, entrer dans l'écran
             hitbox.x -= speed * dt;
             return;
         }

@@ -9,6 +9,7 @@ import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 
 import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.maps.MapProperties;
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
 
@@ -63,34 +64,44 @@ public class GameData {
         theme = menu.theme;
         animated = menu.animated;
 
-        for (JsonValue lvl : root.get("levels")) {
-            List<String> stats = new ArrayList<>();
-            JsonValue statsArray = lvl.get("displayedStats");
-            if (statsArray != null) {
-                for (String s : statsArray.asStringArray()) {
-                    stats.add(s);
-                }
-            } else {
-                stats.addAll(Arrays.asList("hpLost", "enemiesMissed", "enemiesDestroyed"));
-            }
+        // Les niveaux sont les cartes Level1.tmx, Level2.tmx, etc.
+        // La liste s'arrête au premier numéro manquant.
+        for (int id = 1; Gdx.files.internal(mapPath(id)).exists(); id++) {
+            levels.add(readLevel(id, menu));
+        }
+        if (levels.isEmpty()) {
+            throw new IllegalStateException("Aucune carte trouvée : " + mapPath(1));
+        }
+    }
 
-            int id = lvl.getInt("id", levels.size() + 1);
-            String defaultName = "Niveau " + id;
+    private static String mapPath(int id) {
+        return "assets/maps/Level" + id + ".tmx";
+    }
 
-            // Chaque niveau peut définir son décor dans son fichier Tiled.
-            Background background = readBackground(lvl.getString("mapFile"), menu);
+    /** Réglages d'un niveau : propriétés de la carte, toutes facultatives. */
+    private static LevelConfig readLevel(int id, Background menu) {
+        String path = mapPath(id);
+        String defaultName = "Niveau " + id;
+        Background background = readBackground(path, menu);
 
-            levels.add(new LevelConfig(
-                id,
-                lvl.getString("name", defaultName),
-                lvl.getString("mapFile"),
-                lvl.getString("transitionTitle", defaultName + " terminé"),
-                lvl.getString("gameOverTitle", "Défaite - " + defaultName + " échoué"),
-                lvl.getBoolean("requireKeyPress", true),
-                stats,
-                background.theme,
-                background.animated
-            ));
+        TiledMap map = new TmxMapLoader().load(path);
+        try {
+            MapProperties p = map.getProperties();
+            String stats = p.get("displayedStats",
+                    "score,hpLost,enemiesMissed,enemiesDestroyed", String.class);
+            return new LevelConfig(
+                    id,
+                    p.get("name", defaultName, String.class),
+                    path,
+                    p.get("transitionTitle", defaultName + " terminé", String.class),
+                    p.get("gameOverTitle", "Défaite - " + defaultName + " échoué", String.class),
+                    p.get("requireKeyPress", true, Boolean.class),
+                    Arrays.asList(stats.split("\\s*,\\s*")),
+                    background.theme,
+                    background.animated
+            );
+        } finally {
+            map.dispose();
         }
     }
 

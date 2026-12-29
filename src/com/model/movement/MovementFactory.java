@@ -4,10 +4,12 @@ import java.util.HashMap;
 import java.util.Map;
 
 
+
 public class MovementFactory {
+	// Ici on differencie les mouv des ennemis et ceux du boss
     private final Map<String, MovementStrategy> prototypes = new HashMap<>();
     private final Map<String, MovementStrategy> bossPrototypes = new HashMap<>();
-    // Ajout d'un dico pour stocker les mouvements pour les boss
+    
     
 
     public void register(String name, MovementStrategy prototype) {

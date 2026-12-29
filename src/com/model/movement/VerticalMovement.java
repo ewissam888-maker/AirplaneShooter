@@ -1,7 +1,10 @@
+
 package com.model.movement;
 
 import com.badlogic.gdx.math.Rectangle;
 
+
+// Mouvement vertical (uniquement Boss)
 public class VerticalMovement implements MovementStrategy {
 	
 	private float direction = -1;

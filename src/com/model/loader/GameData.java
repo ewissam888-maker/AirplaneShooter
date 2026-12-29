@@ -78,7 +78,7 @@ public class GameData {
         return "assets/maps/Level" + id + ".tmx";
     }
 
-    /** Réglages d'un niveau : propriétés de la carte, toutes facultatives. */
+    // Réglages d'un niveau : propriétés de la carte, toutes facultatives.
     private static LevelConfig readLevel(int id, Background menu) {
         String path = mapPath(id);
         String defaultName = "Niveau " + id;
@@ -115,7 +115,7 @@ public class GameData {
         }
     }
 
-    /** Lit les propriétés de carte "theme" et "animated" d'un fichier Tiled. */
+    // Lit les propriétés de carte "theme" et "animated" d'un fichier Tiled.
     private static Background readBackground(String mapPath, Background fallback) {
         String theme = fallback.theme;
         boolean animated = fallback.animated;
@@ -144,7 +144,7 @@ public class GameData {
         return new Background(theme, animated);
     }
 
-    /** Chemin d'une image de décor ; "theme" est le nom du fichier avec son extension. */
+    // Chemin d'une image de décor ; "theme" est le nom du fichier avec son extension.
     public static String backgroundImagePath(String theme) {
         return "assets/images/backgrounds/" + theme;
     }

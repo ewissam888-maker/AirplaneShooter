@@ -1,9 +1,10 @@
 package com.model.objects;
 
-import java.util.ArrayList;
+
 import java.util.List;
 
 import com.model.movement.MovementStrategy;
+import com.model.shoot.ShootStrategy;
 
 public class Enemy extends GameObject {
 
@@ -16,6 +17,7 @@ public class Enemy extends GameObject {
     private final float startY;
     private final String skin;
     private final boolean canShoot;
+    private final ShootStrategy shooting;
     private final int maxHp;
     private MovementStrategy movement;
     private float speed;
@@ -23,11 +25,12 @@ public class Enemy extends GameObject {
     private float shootTimer;
 
     public Enemy(float x, float y, float width, float height, float speed,
-                 MovementStrategy movement, String skin, boolean canShoot, int hp) {
+                 MovementStrategy movement, ShootStrategy shooting, String skin, boolean canShoot, int hp) {
         super(x, y, width, height);
         this.startY = y;
         this.speed = speed;
         this.movement = movement;
+        this.shooting = shooting;
         this.skin = skin;
         this.canShoot = canShoot;
         this.maxHp = hp;
@@ -58,14 +61,10 @@ public class Enemy extends GameObject {
         return true;
     }
 
-    public List<Tir> createTirs() {
-        List<Tir> tirs = new ArrayList<>();
-        tirs.add(createTir(hitbox.y + hitbox.height / 2));
-        return tirs;
-    }
+    
 
-    protected Tir createTir(float y) {
-        return new Tir(hitbox.x, y, TIR_SPEED, TIR_DAMAGE);
+    public List<Tir> createTirs() {
+        return shooting.shoot(hitbox, TIR_SPEED, TIR_DAMAGE);
     }
 
     protected float getShootDelay() { return SHOOT_DELAY; }

@@ -2,7 +2,7 @@ package com.model.bonuses;
 
 import com.model.objects.Player;
 
-/** Rend des points de vie, sans dépasser le maximum. */
+// Rend des points de vie, sans dépasser le maximum. 
 public class HealEffect implements BonusEffect {
     private final float amount;
 

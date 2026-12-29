@@ -52,7 +52,7 @@ public class GameManager {
         this.currentState = GameState.PLAYING;
     }
 
-    /** Tire un projectile, ou deux côte à côte avec le bonus. */
+    // Tire un projectile, ou deux côte à côte avec le bonus.
     public void shoot() {
         int maxTirs = player.hasDoubleShot() ? MAX_TIRS * 2 : MAX_TIRS;
         if (currentState != GameState.PLAYING || isGameOver() || tirs.size() >= maxTirs) return;
@@ -67,7 +67,7 @@ public class GameManager {
         }
     }
 
-    /** Crée un tir du joueur, avec les dégâts du moment. */
+    // Crée un tir du joueur, avec les dégâts du moment. 
     private Tir createTir(float x, float y) {
         return new Tir(x, y, Tir.getBaseSpeed(), Tir.getBaseDamage() * player.getDamageMultiplier());
     }
@@ -115,7 +115,7 @@ public class GameManager {
         }
     }
 
-    /** Déplace les bonus et applique ceux que le joueur touche. */
+    // Déplace les bonus et applique ceux que le joueur touche.
     private void updateBonuses(float dt) {
         for (Bonus b : bonuses) b.update(dt);
         bonuses.removeIf(b -> {

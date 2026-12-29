@@ -2,7 +2,7 @@ package com.model.movement;
 
 import com.badlogic.gdx.math.Rectangle;
 
-/** Approche lentement, marque une pause, puis fonce. */
+// Approche lentement, marque une pause, puis fonce.
 public class ChargeMovement implements MovementStrategy {
     private static final float APPROACH_TIME = 1.5f;
     private static final float PAUSE_TIME = 0.6f;

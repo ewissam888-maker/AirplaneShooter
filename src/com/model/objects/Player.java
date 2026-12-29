@@ -27,14 +27,14 @@ public class Player extends GameObject {
 		directionY = dy;
 	}
 
-	/** Retire des hp, sauf pendant l'invincibilité qui suit un choc. */
+	// Retire des hp, sauf pendant l'invincibilité qui suit un choc. 
 	public void takeDamage(int damage) {
 		if (invincible > 0) return;
 		hp = Math.max(0, hp - damage);
 		invincible = INVINCIBLE_TIME;
 	}
 
-	/** Rend des hp, sans dépasser le maximum. */
+	// Rend des hp, sans dépasser le maximum. 
 	public void heal(int amount) {
 		hp = Math.min(maxHp, hp + amount);
 	}
@@ -47,11 +47,11 @@ public class Player extends GameObject {
 		doubleDamageTime = duration;
 	}
 
-	/** 2 pendant le bonus, 1 sinon. */
+	// 2 pendant le bonus, 1 sinon.
 	public int getDamageMultiplier() { return doubleDamageTime > 0 ? 2 : 1; }
 	public float getDoubleDamageTime() { return doubleDamageTime; }
 
-	/** Annule les bonus temporaires (changement de niveau). */
+	// Annule les bonus temporaires (changement de niveau). 
 	public void clearBonuses() {
 		doubleShotTime = 0;
 		doubleDamageTime = 0;
@@ -59,6 +59,7 @@ public class Player extends GameObject {
 
 	public boolean hasDoubleShot() { return doubleShotTime > 0; }
 	public float getDoubleShotTime() { return doubleShotTime; }
+	public float getInvincibleTime() { return invincible; }
 
 	public int getHp() { return hp; }
 	public int getMaxHp() { return maxHp; }

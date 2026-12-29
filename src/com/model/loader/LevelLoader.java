@@ -22,14 +22,22 @@ import com.model.movement.VerticalMovement;
 import com.model.objects.Bonus;
 import com.model.objects.Boss;
 import com.model.objects.Enemy;
+import com.model.shoot.*;
 
 public class LevelLoader {
 
     private static final MovementFactory FACTORY = new MovementFactory();
 
     private static final BonusFactory BONUS_FACTORY = new BonusFactory();
+    
+    private static final ShootFactory SHOOT_FACTORY = new ShootFactory();
 
+    
+    // Enregistre Chaque Objet dans son dico
     static {
+    	SHOOT_FACTORY.register("single", new SingleShot());
+        SHOOT_FACTORY.register("double", new DoubleShot());
+        SHOOT_FACTORY.register("sun", new SunShot());
         BONUS_FACTORY.register("health", new HealEffect(20));
         BONUS_FACTORY.register("doubleShot", new DoubleShotEffect(5));
         BONUS_FACTORY.register("doubleDamage", new DoubleDamageEffect(5));
@@ -40,7 +48,7 @@ public class LevelLoader {
     }
 
     /**
-     * Lit la couche d'objets "bonuses" (facultative).
+     * Lit la couche d'objets "bonuses".
      * Propriétés : Bonus (health ou doubleShot), value, speed, Skin.
      */
     public static ArrayList<Bonus> loadBonuses(String path) {
@@ -68,19 +76,27 @@ public class LevelLoader {
         Object value = o.getProperties().get(name);
         return value == null ? null : Float.valueOf(value.toString());
     }
+    
+    
+    
 
     public static ArrayList<Enemy> load(String path) {
         TiledMap map = new TmxMapLoader().load(path);
         ArrayList<Enemy> enemies = new ArrayList<>();
         for (MapObject o : map.getLayers().get("enemies").getObjects()) {
+        	
             Rectangle r = ((RectangleMapObject) o).getRectangle();
+            
             Float speedValue = readFloat(o, "speed");
             float speed = speedValue != null ? speedValue : 200;
+            
+            // Mouvement de l'ennemi. Par defaut straight
             String strategy = o.getProperties().get("Strategy", "straight", String.class);
             String skin = o.getProperties().get("Skin", "enemy.png", String.class);
+            
             int hp = o.getProperties().get("hp", 10, Integer.class);
 
-            // Verifier si l'ennemi est un boss 
+             
             boolean isBoss = o.getProperties().get("boss", false, boolean.class);
             boolean canShoot = o.getProperties().get("shoots", false, boolean.class);
             String bossStrategy = o.getProperties().get("BossStrategy", "vertically", String.class);
@@ -89,11 +105,15 @@ public class LevelLoader {
             String chosenStrategy = isBoss ? bossStrategy : strategy;
 
             MovementStrategy movement = FACTORY.build(chosenStrategy, isBoss);
-
+            
+            
+            String shot = o.getProperties().get("Shot", isBoss ? "sun" : "single", String.class);
+            ShootStrategy shooting = SHOOT_FACTORY.build(shot);
+            
             if (isBoss) {
-                enemies.add(new Boss(r.x, r.y, r.width, r.height, speed, movement, skin, hp));
+                enemies.add(new Boss(r.x, r.y, r.width, r.height, speed, movement, shooting,skin, hp));
             } else {
-                enemies.add(new Enemy(r.x, r.y, r.width, r.height, speed, movement, skin, canShoot, hp));
+                enemies.add(new Enemy(r.x, r.y, r.width, r.height, speed, movement, shooting,skin, canShoot, hp));
             }
         }
 

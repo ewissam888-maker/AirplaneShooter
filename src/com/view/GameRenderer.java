@@ -105,8 +105,15 @@ public class GameRenderer {
         batch.begin();
 
         background.render(batch, backgroundDt);
-
-        draw("player.png", gameManager.getPlayer().getHitbox());
+        
+        
+        
+	    float invincible = gameManager.getPlayer().getInvincibleTime();
+	     
+	    boolean cache = (int) (invincible / 0.1f) % 2 == 1;
+	    if (!cache) {
+	        draw("player.png", gameManager.getPlayer().getHitbox());
+	    }
 
         for (Bonus b : gameManager.getBonuses()) {
             draw(b.getSkin(), b.getHitbox());

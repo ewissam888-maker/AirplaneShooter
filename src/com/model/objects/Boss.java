@@ -10,8 +10,8 @@ public class Boss extends Enemy {
     private static final float ANGRY_SHOOT_DELAY = 1.1f;
 
     public Boss(float x, float y, float width, float height, float speed,
-            MovementStrategy movement, ShootStrategy shooting, String skin, int hp) {
-    super(x, y, width, height, speed, movement, shooting, skin, true, hp);
+            MovementStrategy movement, ShootStrategy shooting, String skin, int hp, int damage) {
+    super(x, y, width, height, speed, movement, shooting, skin, true, hp, damage);
 }
 
     public boolean isAngry() {

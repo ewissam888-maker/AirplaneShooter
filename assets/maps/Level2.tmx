@@ -11,6 +11,7 @@
     <property name="speed" type="float" value="180"/>
     <property name="hp" type="int" value="10"/>
     <property name="shoots" type="bool" value="true"/>
+    <property name="damage" type="int" value="60"/>
    </properties>
   </object>
   <object id="2" x="1080" y="300" width="48" height="32">

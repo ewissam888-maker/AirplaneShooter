@@ -102,6 +102,7 @@ public class LevelLoader {
             boolean isBoss = o.getProperties().get("boss", false, boolean.class);
             // Capacite de tirer. Par defaut false
             boolean canShoot = o.getProperties().get("shoots", false, boolean.class);
+            int damage = canShoot ? o.getProperties().get("damage", 10, int.class) : 0;
             
             // Mouvement du boss. Par defaut vertically
             String bossStrategy = o.getProperties().get("BossStrategy", "vertically", String.class);
@@ -116,9 +117,9 @@ public class LevelLoader {
             ShootStrategy shooting = SHOOT_FACTORY.build(shot);
             
             if (isBoss) {
-                enemies.add(new Boss(r.x, r.y, r.width, r.height, speed, movement, shooting,skin, hp));
+                enemies.add(new Boss(r.x, r.y, r.width, r.height, speed, movement, shooting,skin, hp, damage));
             } else {
-                enemies.add(new Enemy(r.x, r.y, r.width, r.height, speed, movement, shooting,skin, canShoot, hp));
+                enemies.add(new Enemy(r.x, r.y, r.width, r.height, speed, movement, shooting,skin, canShoot, hp, damage));
             }
         }
 

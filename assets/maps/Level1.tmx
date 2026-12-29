@@ -11,6 +11,8 @@
     <property name="speed" type="float" value="220"/>
     <property name="hp" type="int" value="10"/>
     <property name="Skin" type="string" value="enemy.png"/>
+    <property name="shoots" type="bool" value="true"/>
+    <property name="damage" type="int" value="50"/>
    </properties>
   </object>
   <object id="2" x="1080" y="280" width="48" height="32">

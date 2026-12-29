@@ -10,7 +10,7 @@ public class Enemy extends GameObject {
 
     private static final float SHOOT_DELAY = 1.5f;
     private static final float TIR_SPEED = -400;
-    private static final int TIR_DAMAGE = 15;
+    private final int TIR_DAMAGE;
     private static final float COME_BACK_BOOST = 1.25f;
     private static final float MAX_SPEED = 450;
 
@@ -25,7 +25,7 @@ public class Enemy extends GameObject {
     private float shootTimer;
 
     public Enemy(float x, float y, float width, float height, float speed,
-                 MovementStrategy movement, ShootStrategy shooting, String skin, boolean canShoot, int hp) {
+                 MovementStrategy movement, ShootStrategy shooting, String skin, boolean canShoot, int hp, int damage) {
         super(x, y, width, height);
         this.startY = y;
         this.speed = speed;
@@ -35,6 +35,7 @@ public class Enemy extends GameObject {
         this.canShoot = canShoot;
         this.maxHp = hp;
         this.hp = hp;
+        this.TIR_DAMAGE = damage;
     }
 
     @Override

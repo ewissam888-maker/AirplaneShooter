@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
@@ -121,10 +120,9 @@ final class MenuRenderer {
         font.draw(batch, layout, W / 2 - layout.width / 2, y);
     }
 
-    boolean isStartClicked() {
-        if (screenWidth <= 0 || screenHeight <= 0
-                || !Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) return false;
-        Vector2 point = viewport.unproject(new Vector2(Gdx.input.getX(), Gdx.input.getY()));
+    boolean isOnStartButton(int screenX, int screenY) {
+        if (screenWidth <= 0 || screenHeight <= 0) return false;
+        Vector2 point = viewport.unproject(new Vector2(screenX, screenY));
         return button.contains(point.x, point.y);
     }
 

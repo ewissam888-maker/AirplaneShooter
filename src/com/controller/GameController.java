@@ -2,6 +2,7 @@ package com.controller;
 
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Input.Keys;
 import com.model.GameManager;
 import com.model.GameState;
@@ -39,7 +40,7 @@ public class GameController extends ApplicationAdapter {
 
             renderer.renderMenu(recordFile.getRecord());
 
-            if (Gdx.input.isKeyJustPressed(Keys.ENTER) || renderer.isPlayButtonClicked()) {
+            if (Gdx.input.isKeyJustPressed(Keys.ENTER) || isPlayButtonClicked()) {
                 newGame();
                 appState = AppState.IN_GAME;
             }
@@ -87,6 +88,11 @@ public class GameController extends ApplicationAdapter {
         }
 
         renderer.render(gameManager);
+    }
+
+    private boolean isPlayButtonClicked() {
+        return Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)
+                && renderer.isOnPlayButton(Gdx.input.getX(), Gdx.input.getY());
     }
 
     private boolean isConfirmPressed() {

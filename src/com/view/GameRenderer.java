@@ -327,8 +327,8 @@ public class GameRenderer {
         menu.render(record);
     }
 
-    public boolean isPlayButtonClicked() {
-        return menu.isStartClicked();
+    public boolean isOnPlayButton(int screenX, int screenY) {
+        return menu.isOnStartButton(screenX, screenY);
     }
 
     private void draw(String skin, Rectangle r) {

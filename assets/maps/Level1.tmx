@@ -10,6 +10,7 @@
     <property name="Strategy" value="sine"/>
     <property name="speed" type="float" value="220"/>
     <property name="hp" type="int" value="10"/>
+    <property name="Skin" type="string" value="enemy.png"/>
    </properties>
   </object>
   <object id="2" x="1080" y="280" width="48" height="32">

@@ -92,13 +92,18 @@ public class LevelLoader {
             
             // Mouvement de l'ennemi. Par defaut straight
             String strategy = o.getProperties().get("Strategy", "straight", String.class);
+            // Skin de l'ennemi. Par defaut enemy.png
             String skin = o.getProperties().get("Skin", "enemy.png", String.class);
             
+            // Nb Hp de l'ennemi. Par defaut 10
             int hp = o.getProperties().get("hp", 10, Integer.class);
 
              
             boolean isBoss = o.getProperties().get("boss", false, boolean.class);
+            // Capacite de tirer. Par defaut false
             boolean canShoot = o.getProperties().get("shoots", false, boolean.class);
+            
+            // Mouvement du boss. Par defaut vertically
             String bossStrategy = o.getProperties().get("BossStrategy", "vertically", String.class);
 
 

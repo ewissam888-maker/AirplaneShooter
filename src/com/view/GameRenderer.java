@@ -12,6 +12,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
+import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
@@ -55,6 +56,7 @@ public class GameRenderer {
     private LevelConfig shownLevel;
     private GameManager shownGame;
     private float shownHp;
+    private final FitViewport viewport = new FitViewport(960, 600);
 
     public GameRenderer(GameData data) {
         menu = new MenuRenderer(data.theme);
@@ -79,7 +81,13 @@ public class GameRenderer {
     }
 
     public void render(GameManager gameManager) {
-
+    	
+    	viewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
+    	viewport.apply();
+    	batch.setProjectionMatrix(viewport.getCamera().combined);
+    	shapes.setProjectionMatrix(viewport.getCamera().combined);
+    	
+    	
         if (gameManager.getCurrentState() == GameState.LEVEL_TRANSITION
                 || gameManager.getCurrentState() == GameState.VICTORY
                 || gameManager.getCurrentState() == GameState.GAME_OVER) {

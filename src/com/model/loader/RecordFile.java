@@ -11,7 +11,11 @@ public class RecordFile {
     public RecordFile(FileHandle file) {
         this.file = file;
         if (file.exists()) {
-            record = new JsonReader().parse(file).getInt("record", 0);
+        	try {
+        	    record = new JsonReader().parse(file).getInt("record", 0);
+        	} catch (RuntimeException e) {
+        	    System.err.println("record.json illisible, record remis à 0.");
+        	}
         }
     }
 

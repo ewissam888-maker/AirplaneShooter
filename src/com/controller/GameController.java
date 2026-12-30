@@ -16,6 +16,7 @@ public class GameController extends ApplicationAdapter {
     private GameRenderer renderer;
     private GameData data;
     private RecordFile recordFile;
+    private float transitionTime;
 
     private enum AppState { MENU, IN_GAME }
 
@@ -70,9 +71,12 @@ public class GameController extends ApplicationAdapter {
             }
 
         } else if (state == GameState.LEVEL_TRANSITION) {
-            boolean confirm = !gameManager.getCurrentLevelConfig().requireKeyPress
-                    || isConfirmPressed();
+        	transitionTime += Gdx.graphics.getDeltaTime();   
+        	boolean confirm = gameManager.getCurrentLevelConfig().requireKeyPress
+        	        ? isConfirmPressed()        // true : on attend le joueur
+        	        : transitionTime >= 2f;     // false : on attend 2 secondes
             if (confirm) {
+            	transitionTime = 0; 
                 gameManager.confirmTransition();
                 if (gameManager.getCurrentState() == GameState.VICTORY) {
                     appState = AppState.MENU;
@@ -103,6 +107,7 @@ public class GameController extends ApplicationAdapter {
 
     @Override
     public void dispose() {
+    	if (gameManager != null) recordFile.save(gameManager.getScore());
         renderer.dispose();
     }
 }

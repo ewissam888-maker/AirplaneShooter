@@ -102,7 +102,7 @@ public class LevelLoader {
             boolean isBoss = o.getProperties().get("boss", false, boolean.class);
             // Capacite de tirer. Par defaut false
             boolean canShoot = o.getProperties().get("shoots", false, boolean.class);
-            int damage = canShoot ? o.getProperties().get("damage", 10, int.class) : 0;
+            int damage = (canShoot || isBoss) ? o.getProperties().get("damage", 10, Integer.class) : 0;
             
             // Mouvement du boss. Par defaut vertically
             String bossStrategy = o.getProperties().get("BossStrategy", "vertically", String.class);

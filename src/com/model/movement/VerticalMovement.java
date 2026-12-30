@@ -16,8 +16,14 @@ public class VerticalMovement implements MovementStrategy {
             return;
         }
         hitbox.y += direction * speed * dt;
-        if (hitbox.y <= 0) direction = 1;                    // rebond en bas
-        if (hitbox.y + hitbox.height >= 560) direction = -1; // rebond en haut
+        if (hitbox.y <= 0) {                        // bord bas atteint
+            hitbox.y = 0;                           // on le replace au bord
+            direction = 1;                          // il repart vers le haut
+        }
+        if (hitbox.y + hitbox.height >= 550) {      // son sommet touche le bandeau
+            hitbox.y = 550 - hitbox.height;         // on le replace juste dessous
+            direction = -1;                         // il repart vers le bas
+        }
     }
     @Override
     public MovementStrategy copy() { return new VerticalMovement(); }

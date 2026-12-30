@@ -13,6 +13,7 @@ public class Player extends GameObject {
 	protected float directionX, directionY;
 	private static final float WIDTH = 64;
 	private static final float HEIGHT = 32;
+	private static final float DIAGONAL = (float) (1 / Math.sqrt(2));
 
 	public Player(float x, float y, int playerSpeed, int maxHp)
 	{
@@ -23,13 +24,14 @@ public class Player extends GameObject {
 	}
 
 	public void setDirection(float dx, float dy) {
-		directionX = dx;
-		directionY = dy;
+		float f = (dx != 0 && dy != 0) ? DIAGONAL : 1f; // Sert a verifier si on avance en diagonale 
+	    directionX = dx * f;
+	    directionY = dy * f;
 	}
 
 	// Retire des hp, sauf pendant l'invincibilité qui suit un choc. 
 	public void takeDamage(int damage) {
-		if (invincible > 0) return;
+		if (invincible > 0 || damage <= 0) return;
 		hp = Math.max(0, hp - damage);
 		invincible = INVINCIBLE_TIME;
 	}

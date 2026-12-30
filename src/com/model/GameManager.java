@@ -13,6 +13,7 @@ import com.model.objects.Enemy;
 import com.model.objects.Explosion;
 import com.model.objects.Player;
 import com.model.objects.Tir;
+import com.model.shoot.*;
 
 public class GameManager {
 
@@ -59,12 +60,8 @@ public class GameManager {
         Rectangle p = player.getHitbox();
         float x = p.x + p.width;
         float middle = p.y + p.height / 2;
-        if (player.hasDoubleShot()) {
-            tirs.add(createTir(x, middle - 10));
-            tirs.add(createTir(x, middle + 10));
-        } else {
-            tirs.add(createTir(x, middle));
-        }
+        ShootStrategy s = player.hasDoubleShot() ? new DoubleShot() : new SingleShot();
+        tirs.addAll(s.shoot(p, Tir.getBaseSpeed(), Tir.getBaseDamage() * player.getDamageMultiplier()));
     }
 
     // Crée un tir du joueur, avec les dégâts du moment. 
@@ -156,11 +153,15 @@ public class GameManager {
     }
 
     private boolean hitsPlayer(Enemy e) {
+    	if (player.getInvincibleTime() > 0) return false;
         if (player.getHitbox().overlaps(e.getHitbox())) {
             int hpBefore = player.getHp();
             player.takeDamage(e.getContactDamage());
             levelStats.recordHpLost(hpBefore - player.getHp());
-            if (e.diesOnContact()) explosions.add(new Explosion(e));
+            if (e.diesOnContact()) {
+                explosions.add(new Explosion(e));
+                levelStats.recordEnemyDestroyed();
+            }
             return e.diesOnContact();
         }
         return false;

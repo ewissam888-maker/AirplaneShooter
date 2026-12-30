@@ -58,16 +58,12 @@ public class GameManager {
         int maxTirs = player.hasDoubleShot() ? MAX_TIRS * 2 : MAX_TIRS;
         if (currentState != GameState.PLAYING || isGameOver() || tirs.size() >= maxTirs) return;
         Rectangle p = player.getHitbox();
-        float x = p.x + p.width;
-        float middle = p.y + p.height / 2;
+        
         ShootStrategy s = player.hasDoubleShot() ? new DoubleShot() : new SingleShot();
         tirs.addAll(s.shoot(p, Tir.getBaseSpeed(), Tir.getBaseDamage() * player.getDamageMultiplier()));
     }
 
-    // Crée un tir du joueur, avec les dégâts du moment. 
-    private Tir createTir(float x, float y) {
-        return new Tir(x, y, Tir.getBaseSpeed(), Tir.getBaseDamage() * player.getDamageMultiplier());
-    }
+    
 
     public void update(float dt) {
         if (currentState != GameState.PLAYING) return;
